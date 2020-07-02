@@ -3,6 +3,10 @@
 
 C program for splitting image files into separate directories according to specified disc size and hashes files.
 
+## References:
+
+- [Exif Jpeg header manipulation tool](https://www.sentex.ca/~mwandel/jhead/): (/include/jhead.h, /src/exif.c)
+
 ### Dependencies:
 
 - Unix/Linux 
