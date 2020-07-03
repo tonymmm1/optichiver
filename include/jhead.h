@@ -19,7 +19,7 @@
     #include <sys/utime.h>
 
     /* Make the Microsoft Visual c 10 deprecate warnings go away.
-       The _CRT_SECURE_NO_DEPRECATE doesn't do the trick like it should. */
+       The _CRT_SECURE_NO_DEPRECATE doesn't do the trick like it should.*/
     #define unlink _unlink
     #define chmod _chmod
     #define access _access
@@ -59,7 +59,7 @@ typedef unsigned char uchar;
 
 
 /*--------------------------------------------------------------------------
-   This structure is used to store jpeg file sections in memory. */
+ This structure is used to store jpeg file sections in memory.*/
 typedef struct {
     uchar *  Data;
     int      Type;
@@ -73,9 +73,9 @@ extern int DumpExifMap;
 #define MAX_DATE_COPIES 10
 
 /*--------------------------------------------------------------------------
-   This structure stores Exif header image elements in a simple manner
-   Used to store camera data as extracted from the various ways that it can be
-   stored in an exif header */
+ This structure stores Exif header image elements in a simple manner
+ Used to store camera data as extracted from the various ways that it can be
+ stored in an exif header*/
 typedef struct {
     char  FileName     [PATH_MAX+1];
     time_t FileDateTime;
@@ -83,8 +83,7 @@ typedef struct {
     struct {
         /* Info in the jfif header.
            This info is not used much - jhead used to just replace it with default
-           values, and over 10 years, only two people pointed this out.
-	*/
+           values, and over 10 years, only two people pointed this out. */
         char  Present;
         char  ResolutionUnits;
         short XDensity;
@@ -178,7 +177,7 @@ void Put32u(void * Value, unsigned PutValue);
 void create_EXIF(void);
 
 /*--------------------------------------------------------------------------
-   Exif format descriptor stuff */
+ Exif format descriptor stuff*/
 extern const int BytesPerFormat[];
 #define NUM_FORMATS 12
 
@@ -241,10 +240,10 @@ extern ImageInfo_t ImageInfo;
 extern int ShowTags;
 
 /*--------------------------------------------------------------------------
-// JPEG markers consist of one or more 0xFF bytes, followed by a marker
-// code byte (which is not an FF).  Here are the marker codes of interest
-// in this program.  (See jdmarker.c for a more complete list.)
-//-------------------------------------------------------------------------- */
+ JPEG markers consist of one or more 0xFF bytes, followed by a marker
+ code byte (which is not an FF).  Here are the marker codes of interest
+ in this program.  (See jdmarker.c for a more complete list.)
+--------------------------------------------------------------------------*/
 
 #define M_SOF0  0xC0          /* Start Of Frame N */
 #define M_SOF1  0xC1          /* N indicates which compression process */
