@@ -54,20 +54,20 @@ void usage()
 {
 	printf("\nOptichiver: Script for backing up to optical discs");
 	printf("\narguments:");
-	printf("\n\t-h,--help\tshow this help message");
+	printf("\n\t-h,--help\tShow this help message");
 	printf("\n\t--input\t\tInput path");
 	printf("\n\t--output\tOutput path");
 	printf("\n\t--skipcheck\tSkip system file check");
-	printf("\n\t--size SIZE\tDisc size:");
+	printf("\n\t--size\t\tDisc size:");
 	printf("\n\t\t\t  DVD\t4.7GB(default)");
 	printf("\n\t\t\t  DVD-DL\t9.4GB");
 	printf("\n\t\t\t  BD\t25GB");
 	printf("\n\t\t\t  BD-DL\t50GB");
 	printf("\n\t\t\t  BD-QL\t1000GB");
-	printf("\n\t--custom CUSTOM\tCustom size:");
+	printf("\n\t--custom\tCustom size:");
 	printf("\n\t\t\t  (int)B");
-	printf("\n\t--label LABEL\tSet disc label prefix");
-	printf("\n\t--format FORMAT\tOutput file format");
+	printf("\n\t--label\t\tSet disc label prefix");
+	printf("\n\t--format\tOutput file format");
 	printf("\n\t\t\t  YMD  /label/year/month/day/image.jpg");
 	printf("\n\t\t\t  YM   /label/year/month/image.jpg");
 	printf("\n\t\t\t  Y    /label/year/image.jpg");
