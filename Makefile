@@ -1,9 +1,8 @@
-LIB = libtoml.a 
-LIB_SHARED = libtoml.so 
-SOURCE_DIR = src
-SOURCE = $(EXEC).c
 EXEC = optichiver
+HFILES = $(INCLUDE_DIR)/toml.h $(INCLUDE_DIR)/jhead.h
 INCLUDE_DIR = include
+SOURCE = $(EXEC).c
+SOURCE_DIR = src
 
 CFLAGS = -std=c89 -Wall -Wextra -fpic -I$(INCLUDE_DIR)
 LDFLAGS:=$(shell dpkg-buildflags --get LDFLAGS)
@@ -14,24 +13,10 @@ else
 	CFLAGS += -O2 -DNDEBUG
 endif
 
-all: $(EXEC) $(LIB) $(LIB_SHARED)
+all: $(EXEC)
 
-libtoml.a: $(SOURCE_DIR)/toml.o
-	ar -rcs $@ $^
-
-libtoml.so: $(SOURCE_DIR)/toml.o
-	$(CC) -shared -o $@ $^
-
-$(EXEC): $(SOURCE_DIR)/$(SOURCES) $(LIB)
-	$(CC) $(CFLAGS) $(LDFLAGS) -o $(EXEC) $(SOURCE_DIR)/$(SOURCE) $(LIB)
-
-prefix ?= /usr/local
-
-install: all
-	install -d ${prefix}/include ${prefix}/lib
-	install $(INCLUDE_DIR)/$(DEPS) ${prefix}/include
-	install $(LIB) ${prefix}/lib
-	install $(LIB_SHARED) ${prefix}/lib
+$(EXEC): $(SOURCE_DIR)/$(SOURCES) $(HFILES)
+	$(CC) $(CFLAGS) $(LDFLAGS) -o $(EXEC) $(SOURCE_DIR)/$(SOURCE) $(HFILES)
 
 clean: 
-	rm -f $(EXEC) $(SOURCE_DIR)/*.o $(LIB) $(LIB_SHARED)
+	 rm -f $(EXEC) $(SOURCE_DIR)/*.o 
