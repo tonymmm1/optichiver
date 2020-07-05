@@ -1,11 +1,12 @@
 /* Optichiver */
+#include <ctype.h>
 #include <dirent.h>
 #include <getopt.h>
 #include <mhash.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <time.h>
-#include <unistd.h>
 
 /* Headers */
 #include "jhead.h"
@@ -14,18 +15,18 @@
 
 /* Empty Variable Declarations */
 MHASH checksum;
-char 		checksum_command[]	 	= "";
-char 		format_method[]			= "";
-int 		hash_mode;	
-int 		input_path_size;
-char 		input_hash_file[]		= "";
-const char 	*input_path;				/* Input path */
-char 		label[]				= "";	
-const char 	*output_path;				/* Output path */
-int 		size;
+char				checksum_command[]	 		= "";
+int				hash_mode;				/* Hash mode */
+int				input_path_size;			/* Input path size */
+const char			*input_hash_file;			/* Input hash file */
+const char			*input_path;				/* Input path */
+const char			*label;					/* Label */
+const char			*format;				/* Directory format method */
+const char			*output_path;				/* Output path */
+static unsigned long long int	size;					/* Size */
 
 /* Flag variables */
-static int flag_custom;		/* custom 	flag */
+static int flag_checksum;	/* checksum 	flag */
 static int flag_debug;		/* debug 	flag */
 static int flag_hash;		/* hash 	flag */
 static int flag_skipcheck;	/* skipcheck	flag */
@@ -59,13 +60,13 @@ void usage()
 	printf("\n\t--output\tOutput path");
 	printf("\n\t--skipcheck\tSkip system file check");
 	printf("\n\t--size\t\tDisc size:");
-	printf("\n\t\t\t  DVD\t4.7GB(default)");
+	printf("\n\t\t\t  DVD\t\t4.7GB(default)");
 	printf("\n\t\t\t  DVD-DL\t9.4GB");
-	printf("\n\t\t\t  BD\t25GB");
-	printf("\n\t\t\t  BD-DL\t50GB");
-	printf("\n\t\t\t  BD-QL\t1000GB");
-	printf("\n\t--custom\tCustom size:");
-	printf("\n\t\t\t  (int)B");
+	printf("\n\t\t\t  BD\t\t25GB");
+	printf("\n\t\t\t  BD-DL\t\t50GB");
+	printf("\n\t\t\t  BD-QL\t\t1000GB");
+	printf("\n\t\t\t  (INT)\t\t(INT)B");
+	printf("\n\t--custom\tCustom size");
 	printf("\n\t--label\t\tSet disc label prefix");
 	printf("\n\t--format\tOutput file format");
 	printf("\n\t\t\t  YMD  /label/year/month/day/image.jpg");
@@ -87,6 +88,9 @@ void usage()
 }
 
 int main(int argc, char **argv){
+	char *size_input;
+	char *format_input;
+	
 	/* Time counting start */
 	time_t time_start;
 	time_t time_end;
@@ -104,22 +108,21 @@ int main(int argc, char **argv){
 	{
 		static struct option long_options[] =
 		{
+			{"help", no_argument, 0,'h'},
+			{"verbose", no_argument, 0, 'v'},
 			{"input", required_argument, 0, 'i'},
 			{"output", required_argument, 0, 'o'},
-			{"skipcheck", no_argument, &flag_skipcheck, 'a'},
+			{"skipcheck", no_argument, 0, 'a'},
 			{"size", required_argument, 0, 'b'},
-			{"custom", required_argument, &flag_custom, 'c'},
 			{"label", required_argument, 0, 'd'},
 			{"format", required_argument, 0, 'f'},
-			{"hash", no_argument, &flag_hash, 'j'},
+			{"hash", no_argument, 0, 'j'},
 			{"checksum", required_argument, 0, 'e'},
-			{"hashfile", required_argument, 0, 'g'},
-			{"verbose", no_argument, &flag_debug, 'v'},
-			{"help", no_argument, 0,'h'}
+			{"hashfile", required_argument, 0, 'g'}
 		}; 
 		int option_index = 0;
 		
-		opt = getopt_long(argc, argv, "hvi:o::ah::beg:", long_options, &option_index);
+		opt = getopt_long(argc, argv, "hiv:o::aj::bc:defg:", long_options, &option_index);
 		
 		/* Terminate after end of options */
 		if (opt == -1)
@@ -127,36 +130,126 @@ int main(int argc, char **argv){
 		
 		switch (opt)
 		{
-			case '0':
-				printf("\nERROR: Invalid input arguments");
-				usage();
-				break;
+			/* help */
 			case 'h':
 				usage();
 				break;
+
+			/* verbose */
 			case 'v':
 				flag_debug = 1;
+				printf("debug> debug mode enabled\n");
 				break;
+
+			/* input */
 			case 'i':
 				input_path = optarg;
+				/* debug */
+				if (flag_debug == 1)
+					printf("debug> input path: %s\n", input_path);
 				break;
+
+			/* output */
 			case 'o':
 				output_path = optarg;
+				/* debug */
+				if (flag_debug == 1)
+					printf("debug> output path: %s\n", output_path);
 				break;
+
+			/* skipcheck */
+			case 'a':
+				flag_skipcheck = 1;
+				/* debug */
+				if (flag_debug == 1)
+					printf("debug> skipcheck: %i\n", flag_skipcheck);
+				break;
+
+			/* size */
+			case 'b':
+				size_input = optarg;
+				
+				if (strcmp(size_input, "DVD") == 0)
+					size = 4.7E9;
+				else if (strcmp(size_input, "DVD-DL") == 0)
+					size = 9.4E9;
+				else if (strcmp(size_input, "BD") == 0)
+					size = 25E9;
+				else if (strcmp(size_input, "BD-DL") == 0)
+					size = 5E10;
+				else if (strcmp(size_input, "BD-QL") == 0)
+					size = 1E11;
+				else
+				{
+					/* check if input is integer */
+					if ((atoi(size_input) != 0))
+					{	
+						size = atoi(size_input);
+						if (flag_debug == 1)
+						{
+							printf("debug> optarg: %s\n", optarg);
+							printf("debug> size_input: %s\n", size_input);
+							printf("debug> size: %llu Bytes\n", size);
+						}
+					}
+					else
+					{
+						printf("\nERROR: disc size is invalid\n");
+						exit(1);
+					}
+				}
+				break;
+
+			/* label */
+			case 'd':
+				label = optarg;
+				break;
+
+			/* format */
+			case 'f':
+				format_input = optarg;
+				if (strcmp(format_input, "YMD") == 0)
+					format = "YMD";
+				else if (strcmp(format_input, "YM") == 0)
+					format = "YM";
+				else if (strcmp(format_input, "Y") == 0)
+					format = "Y";
+				else
+					format = "NONE";
+				break;	
+
+			/* hash */
+			case 'j':
+				flag_hash = 1;
+				break;
+
+			/* checksum */
+			case 'e':
+				flag_checksum = 1;
+				break;
+
+			/* hashfile */
+			case 'g':
+				input_hash_file = optarg;
+				break;
+
 			case '?': 
 				break;
+
 			default:
-				abort();
+				exit(1);
 		}
 	}
 
 	/* Start input checksum photos thread */
 	/* input_checksum_photos(); */
 	
-	/* Time counting end */
-	time_end = time(NULL); 
-	float time_total = time_end - time_start;
-	printf("\nOptichiver complete in %.3f seconds\n", time_total);
-
+	if (opt == 0)
+	{
+		/* Time counting end */
+		time_end = time(NULL); 
+		float time_total = time_end - time_start;
+		printf("\nOptichiver complete in %.3f seconds\n", time_total);
+	}
 	exit(0);
 }	
