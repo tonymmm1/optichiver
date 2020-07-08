@@ -1,5 +1,5 @@
 EXEC = optichiver
-HFILES = $(INCLUDE_DIR)/toml.h $(INCLUDE_DIR)/jhead.h
+HFILES = $(INCLUDE_DIR)/toml.h $(INCLUDE_DIR)/jhead.h $(SOURCE_DIR)/optichiver.h
 INCLUDE_DIR = include
 SOURCE = $(EXEC).c
 SOURCE_DIR = src
@@ -16,7 +16,7 @@ endif
 all: $(EXEC)
 
 $(EXEC): $(SOURCE_DIR)/$(SOURCES) $(HFILES)
-	$(CC) $(CFLAGS) $(LDFLAGS) -o $(EXEC) $(SOURCE_DIR)/$(SOURCE) $(HFILES)
+	$(CC) $(CFLAGS) $(LDFLAGS) -o $(EXEC) $(SOURCE_DIR)/$(SOURCE) $(HFILES) -lcrypto 
 
 clean: 
 	 rm -f $(EXEC) $(SOURCE_DIR)/*.o 

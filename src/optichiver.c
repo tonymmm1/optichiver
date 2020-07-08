@@ -9,13 +9,11 @@
 #include <pthread.h>
 
 /* Headers */
-#include "jhead.h"
-#include "toml.h"
+#include "optichiver.h"
 
 
 /* Empty Variable Declarations */
-char			*checksum;				/* Hash mode */
-char			*checksum_command;	 		/* Hash command */
+char			*checksum		= "md5";	/* Hash mode */ /* md5 default */
 int			input_path_size;			/* Input path size */
 char			*input_hash_file;			/* Input hash file */
 char			*input_path;				/* Input path */
@@ -30,38 +28,6 @@ static int flag_hash;		/* hash 	flag */
 static int flag_skipcheck;	/* skipcheck	flag */
 
 /* Static Variable Declarations */
-/*char date[] = "";*/
-char path_buff[FILENAME_MAX]; /* path buffer */
-static char *path;	/* current working path */
-
-
-/* Input checksum photos thread */
-void input_checksum_photos(const char *input_path)
-{	
-	/* Directory variables */
-	struct dirent *dp;
-	DIR *dir = opendir(input_path);
-	FILE *ptr;
-	
-	/* Hashing variables */
-	if(!dir)
-		return;
-
-	while ((dp = readdir(dir)) != NULL)
-	{
-		/* debug */
-		if (flag_debug == 1)
-		{
-			printf("debug> input file path:\n");
-			printf("debug> %s\n", dp->d_name);
-		}
-	
-		ptr = fopen(dp,"rb");
-		fread()
-	}
-
-	closedir(dir);
-}
 
 /* Cli argument output */
 void usage()
@@ -88,7 +54,6 @@ void usage()
 	printf("\n\t\t\t  NONE(default)\t/label/image.jpg");
 	printf("\n\t--hash\t\tEnable hashing");
 	printf("\n\t--checksum\tChecksum algorithm:");
-	printf("\n\t\t\t  blake2");
 	printf("\n\t\t\t  md5");
 	printf("\n\t\t\t  sha1");
 	printf("\n\t\t\t  sha224");
@@ -106,15 +71,11 @@ int main(int argc, char **argv){
 	char *checksum_input;
 	
 	/* Time counting start */
-	time_t time_start;
-	time_t time_end;
-	time_start = time(NULL);
+	clock_t time_start, time_end;
+	time_start = clock();
 	
 	printf("Optichiver\n");
 
-	/* Set current working directory */
-	path = getcwd(path_buff, FILENAME_MAX); 
-	
 	/* Cli arguments */
 	int opt;
 
@@ -243,53 +204,27 @@ int main(int argc, char **argv){
 				if (flag_hash == 1)
 				{
 					
-					if (strcmp(checksum_input, "blake2") == 0)
-					{
-						checksum 		= "blake2";
-						checksum_command	= "b2sum";
-					}
-					else if (strcmp(checksum_input, "md5") == 0)
-					{
+					if (strcmp(checksum_input, "md5") == 0)
 						checksum		= "md5";
-						checksum_command	= "md5sum";
-					}
 					else if (strcmp(checksum_input, "sha1") == 0)
-					{
 						checksum		= "sha1";
-						checksum_command	= "sha1sum";
-					}
 					else if (strcmp(checksum_input, "sha224") == 0)
-					{
 						checksum 		= "sha224";
-						checksum_command	= "sha224sum";
-					}
 					else if (strcmp(checksum_input, "sha256") == 0)
-					{
 						checksum 		= "sha256";
-						checksum_command	= "sha256sum";
-					}
 					else if (strcmp(checksum_input, "sha384") == 0)
-					{
 						checksum 		= "sha384";
-						checksum_command	= "sha384sum";
-					}
 					else if (strcmp(checksum_input, "sha512") == 0)
-					{
 						checksum		= "sha512";
-						checksum_command	= "sha512sum";
-					}
 					else
 					{
-						printf("\nERROR: checksum input invalid\n");
+						printf("\nERROR: checksum is invalid\n");
 						exit(1);
 					}
 
 					/* debug */
 					if (flag_debug == 1)
-					{
 						printf("debug> checksum: %s\n", checksum);
-						printf("debug> command: %s\n", checksum_command);
-					}
 				}
 				break;
 
@@ -306,15 +241,13 @@ int main(int argc, char **argv){
 		}
 	}
 	/* Start input checksum photos thread */
-	/*if (flag_checksum == 1 && input_path != NULL)
-		input_checksum_photos(input_path);*/
+	if (flag_hash == 1 && input_path != NULL /*&& input_hash_file != NULL*/)
+		hasher(input_path, checksum, /*input_hash_file,*/ flag_debug);
 
-	if (opt == 0)
-	{
-		/* Time counting end */
-		time_end = time(NULL); 
-		float time_total = time_end - time_start;
-		printf("\nOptichiver complete in %.3f seconds\n", time_total);
-	}
-	exit(0);
+	/* Time counting end */
+	time_end = clock(); 
+	double time_total = ((double)(time_end - time_start))/CLOCKS_PER_SEC;
+	printf("\nOptichiver complete in %.3f seconds\n", time_total);
+	
+	return 0;
 }	
