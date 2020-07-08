@@ -15,8 +15,8 @@ endif
 
 all: $(EXEC)
 
-$(EXEC): $(SOURCE_DIR)/$(SOURCES) $(HFILES)
+$(EXEC): $(SOURCE_DIR)/$(SOURCES) $(HFILES) 
 	$(CC) $(CFLAGS) $(LDFLAGS) -o $(EXEC) $(SOURCE_DIR)/$(SOURCE) $(HFILES) -lcrypto 
 
 clean: 
-	 rm -f $(EXEC) $(SOURCE_DIR)/*.o 
+	 rm -f $(EXEC) $(SOURCE_DIR)/*.o $(objs)
