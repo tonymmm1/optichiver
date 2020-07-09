@@ -24,6 +24,7 @@ unsigned long long int	size;					/* Size */
 /* Flag variables */
 static int flag_debug;		/* debug 	flag */
 static int flag_hash;		/* hash 	flag */
+static int flag_help;		/* help		flag */
 static int flag_skipcheck;	/* skipcheck	flag */
 
 /* Static Variable Declarations */
@@ -110,6 +111,7 @@ int main(int argc, char **argv){
 		{
 			/* help */
 			case 'h':
+				flag_help = 1;
 				usage();
 				break;
 
@@ -247,17 +249,20 @@ int main(int argc, char **argv){
 				break;
 
 			default:
-				exit(1);
+				usage();
 		}
 	}
 	/* Start input checksum photos thread */
 	if (flag_hash == 1 && input_path != NULL /*&& input_hash_file != NULL*/)
 		hasher(input_path, checksum, /*input_hash_file,*/ flag_debug);
-
+	
 	/* Time counting end */
-	time_end = clock(); 
-	double time_total = ((double)(time_end - time_start))/CLOCKS_PER_SEC;
-	printf("\nOptichiver complete in %.3f seconds\n", time_total);
+	if (!flag_help)
+	{
+		time_end = clock(); 
+		double time_total = ((double)(time_end - time_start))/CLOCKS_PER_SEC;
+		printf("\nOptichiver complete in %.3f seconds\n", time_total);
+	}
 	
 	return 0;
 }	
