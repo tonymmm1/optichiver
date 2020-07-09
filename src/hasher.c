@@ -7,159 +7,116 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/types.h>
-#include <openssl/md5.h>
-#include <openssl/sha.h>
+#include <openssl/evp.h>
 
 #define BUFF_SIZE 4096
 
 /* checksum select function */
 void checksum_select(char *checksum, FILE *input, char *filename, int flag_debug)
 {
-	int i;			/* count variable */
-	size_t n;		/* checksum buffer */
-	char buff[BUFF_SIZE];	/* buffer */
+	int i;						/* count variable */
+	size_t n;					/* checksum buffer */
+	char buff[BUFF_SIZE];				/* buffer */
+	unsigned int md_len;				/* MD length */
+	EVP_MD_CTX *mdctx;				/* MD ctx */
+	unsigned char md_value[EVP_MAX_MD_SIZE];	/* MD value */
+
+	mdctx = EVP_MD_CTX_new();	/* Initialize new ctx */
+	
+	/* md2 */
+        if (strcmp(checksum, "md2") == 0)
+        {
+		const EVP_MD *EVP_md2();
+		EVP_DigestInit_ex(mdctx, EVP_md2(), NULL); /* Initializes digest type */
+        }
 
 	/* md5 */
-        if (strcmp(checksum, "md5") == 0)
+	else if (strcmp(checksum, "md5") == 0)
         {
-        	MD5_CTX md5_ctx;
-        	unsigned char md5_hash[MD5_DIGEST_LENGTH];
-
-        	MD5_Init(&md5_ctx);
-
-        	while ((n = fread(buff, 1, sizeof(buff), input)))
-		{
-        		MD5_Update(&md5_ctx, buff, n);
-		}
-
-        	MD5_Final(md5_hash, &md5_ctx);
-        
-        	for (i = 0; i < MD5_DIGEST_LENGTH; i++){
-
-			/* debug */
-        		if (flag_debug == 1)
-        			printf("%02x", md5_hash[i]);
-        	}
-		
-		/* debug */
-        	if (flag_debug == 1)
-        		printf("  %s\n", filename);
+		const EVP_MD *EVP_md5();
+		EVP_DigestInit_ex(mdctx, EVP_md5(), NULL); /* Initializes digest type */
         }
+
         /* sha1 */
         else if (strcmp(checksum, "sha1") == 0)
         {
-        	SHA_CTX sha_ctx;
-        	unsigned char sha_hash[SHA_DIGEST_LENGTH];
+		const EVP_MD *EVP_sha1();
+		EVP_DigestInit_ex(mdctx, EVP_sha1(), NULL); /* Initializes digest type */      
+	}
 
-        	SHA1_Init(&sha_ctx);
+        /* ripemd160 */
+        else if (strcmp(checksum, "ripemd160") == 0)
+        {
+		const EVP_MD *EVP_ripemd160();
+		EVP_DigestInit_ex(mdctx, EVP_ripemd160(), NULL); /* Initializes digest type */          
+	}
 
-        	while ((n = fread(buff, 1, sizeof(buff), input)))
-        		SHA1_Update(&sha_ctx, buff, n);
+        /* blake2b512 */
+        else if (strcmp(checksum, "blake2b512") == 0)
+        {
+		const EVP_MD *EVP_blake2b512();
+		EVP_DigestInit_ex(mdctx, EVP_blake2b512(), NULL); /* Initializes digest type */        
+	}
 
-        	SHA1_Final(sha_hash, &sha_ctx);
+        /* blake2s256 */
+        else if (strcmp(checksum, "blake2s256") == 0)
+        {
+		const EVP_MD *EVP_blake2s256();
+		EVP_DigestInit_ex(mdctx, EVP_blake2s256(), NULL); /* Initializes digest type */       
+	}
 
-        	for (i = 0; i < SHA_DIGEST_LENGTH; i++){
-        		if (flag_debug == 1)
-        			printf("%02x", sha_hash[i]);
-        	}
-
-		/* debug */
-        	if (flag_debug == 1)
-        		printf("  %s\n", filename);
-        }
         /* sha224 */
         else if (strcmp(checksum, "sha224") == 0)
         {
-        	SHA256_CTX sha_ctx;
-        	unsigned char sha_hash[SHA224_DIGEST_LENGTH];
-
-        	SHA224_Init(&sha_ctx);
-
-        	while ((n = fread(buff, 1, sizeof(buff), input)))
-        		SHA224_Update(&sha_ctx, buff, n);	
-
-        	SHA224_Final(sha_hash, &sha_ctx);
-
-        	for (i = 0; i < SHA224_DIGEST_LENGTH; i++){
-        		if (flag_debug == 1)
-        			printf("%02x", sha_hash[i]);
-        	}
-		
-		/* debug */
-        	if (flag_debug == 1)
-        		printf("  %s\n", filename);
+                const EVP_MD *EVP_sha224();
+                EVP_DigestInit_ex(mdctx, EVP_sha224(), NULL); /* Initializes digest type */ 
         }
+
         /* sha256 */
         else if (strcmp(checksum, "sha256") == 0)
         {
-        	SHA256_CTX sha_ctx;
-        	unsigned char sha_hash[SHA256_DIGEST_LENGTH];
-
-        	SHA256_Init(&sha_ctx);
-
-        	while ((n = fread(buff, 1, sizeof(buff), input)))
-        		SHA256_Update(&sha_ctx, buff, n);	
-
-        	SHA256_Final(sha_hash, &sha_ctx);
-
-        	for (i = 0; i < SHA256_DIGEST_LENGTH; i++){
-        		if (flag_debug == 1)
-        			printf("%02x", sha_hash[i]);
-        	}
-
-		/* debug */
-        	if (flag_debug == 1)
-        		printf("  %s\n", filename);
+                const EVP_MD *EVP_sha256();
+                EVP_DigestInit_ex(mdctx, EVP_sha256(), NULL); /* Initializes digest type */ 
         }
+
         /* sha384 */
         else if (strcmp(checksum, "sha384") == 0)
         {
-        	SHA512_CTX sha_ctx;
-        	unsigned char sha_hash[SHA384_DIGEST_LENGTH];
-        	
-		SHA384_Init(&sha_ctx);
-        	
-		while ((n = fread(buff, 1, sizeof(buff), input)))
-        		SHA384_Update(&sha_ctx, buff, n);	
-
-        	SHA384_Final(sha_hash, &sha_ctx);
-
-        	for (i = 0; i < SHA384_DIGEST_LENGTH; i++){
-        		if (flag_debug == 1)
-        			printf("%02x", sha_hash[i]);
-        	}
-
-		/* debug */
-        	if (flag_debug == 1)
-        		printf("  %s\n", filename);
+                const EVP_MD *EVP_sha384();
+                EVP_DigestInit_ex(mdctx, EVP_sha384(), NULL); /* Initializes digest type */ 
         }
+
         /* sha512 */
         else if (strcmp(checksum, "sha512") == 0)
         {
-        	SHA512_CTX sha_ctx;
-        	unsigned char sha_hash[SHA512_DIGEST_LENGTH];
-
-		SHA512_Init(&sha_ctx);
-
-		while ((n = fread(buff, 1, sizeof(buff), input)))
-        		SHA512_Update(&sha_ctx, buff, n);	
-
-        	SHA512_Final(sha_hash, &sha_ctx);
-
-        	for (i = 0; i < SHA512_DIGEST_LENGTH; i++){
-        		if (flag_debug == 1)
-        			printf("%02x", sha_hash[i]);
-        	}
-
-		/* debug */
-		if (flag_debug == 1)
-        		printf("  %s\n", filename);
+                const EVP_MD *EVP_sha512();
+                EVP_DigestInit_ex(mdctx, EVP_sha512(), NULL); /* Initializes digest type */ 
         }
+
         else
         {
 		printf("\nERROR: checksum input is invalid\n"); 		
 		exit(1);                                        	
 	}
+
+        while ((n = fread(buff, 1, sizeof(buff), input)))
+	{
+		EVP_DigestUpdate(mdctx, buff, n); /* Add buffer to MD ctx */
+	}
+
+	EVP_DigestFinal_ex(mdctx, md_value, &md_len); /* Finalize MD */
+	EVP_MD_CTX_free(mdctx); /* Free MD ctx */
+
+        for (i = 0; i < (int)md_len; i++){
+
+		/* debug */
+        	if (flag_debug == 1)
+        		printf("%02x", md_value[i]); /* prints hash */
+        }
+	
+	/* debug */
+        if (flag_debug == 1)
+        	printf("  %s\n", filename); /* appends filename to print hash */
 }
 
 /* recurses directory and then hands off files to checkum_select() */

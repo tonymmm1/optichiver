@@ -53,8 +53,12 @@ void usage()
 	printf("\n\t\t\t  NONE(default)\t/label/image.jpg");
 	printf("\n\t--hash\t\tEnable hashing");
 	printf("\n\t--checksum\tChecksum algorithm:");
+	printf("\n\t\t\t  md2");
 	printf("\n\t\t\t  md5");
 	printf("\n\t\t\t  sha1");
+	printf("\n\t\t\t  ripemd160");
+	printf("\n\t\t\t  blake2b512");
+	printf("\n\t\t\t  blake2s256");
 	printf("\n\t\t\t  sha224");
 	printf("\n\t\t\t  sha256");
 	printf("\n\t\t\t  sha384");
@@ -202,13 +206,20 @@ int main(int argc, char **argv){
 				checksum_input = optarg;
 				if (flag_hash == 1)
 				{
-					
-					if (strcmp(checksum_input, "md5") == 0)
+					if (strcmp(checksum_input, "md2") == 0)
+                                               	checksum		= "md2";
+					else if (strcmp(checksum_input, "md5") == 0)
 						checksum		= "md5";
 					else if (strcmp(checksum_input, "sha1") == 0)
 						checksum		= "sha1";
+					else if (strcmp(checksum_input, "ripemd160") == 0)
+						checksum		= "ripemd160";
+					else if (strcmp(checksum_input, "blake2b512") == 0)
+						checksum		= "blake2b512";
+					else if (strcmp(checksum_input, "blake2s256") == 0)
+						checksum 		= "blake2s256";
 					else if (strcmp(checksum_input, "sha224") == 0)
-						checksum 		= "sha224";
+						checksum		= "sha224";
 					else if (strcmp(checksum_input, "sha256") == 0)
 						checksum 		= "sha256";
 					else if (strcmp(checksum_input, "sha384") == 0)
