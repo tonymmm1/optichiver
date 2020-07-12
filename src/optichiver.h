@@ -3,6 +3,7 @@
 
 #include "hasher.c"
 
-void hasher (char *filepath, char *checksum, /*char *hash_file,*/ int flag_debug);
+/* hasher.c */
+void hasher (char *filepath, char *checksum, char *hash_file, int flag_debug);
 
 #endif

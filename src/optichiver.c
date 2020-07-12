@@ -250,8 +250,8 @@ int main(int argc, char **argv){
 		}
 	}
 	/* Start input checksum photos thread */
-	if (flag_hash == 1 && input_path != NULL /*&& input_hash_file != NULL*/)
-		hasher(input_path, checksum, /*input_hash_file,*/ flag_debug);
+	if (flag_hash == 1 && input_path != NULL && input_hash_file != NULL)
+		hasher(input_path, checksum, input_hash_file, flag_debug);
 	
 	/* Time counting end */
 	if (!flag_help)

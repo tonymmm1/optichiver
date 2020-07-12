@@ -12,14 +12,22 @@
 #define BUFF_SIZE 4096
 
 /* checksum select function */
-void checksum_select(char *checksum, FILE *input, char *filename, int flag_debug)
+void checksum_select(char *checksum, FILE *input, char *filename, char *filepath, char *hash_file, int flag_debug)
 {
+	FILE *hash_fp;					/* file pointer */
 	int i;						/* count variable */
 	size_t n;					/* checksum buffer */
 	char buff[BUFF_SIZE];				/* buffer */
 	unsigned int md_len;				/* MD length */
 	EVP_MD_CTX *mdctx;				/* MD ctx */
 	unsigned char md_value[EVP_MAX_MD_SIZE];	/* MD value */
+
+	hash_fp = fopen(hash_file, "a+");	/* opens hash file */
+	if (!hash_fp)
+        {
+                printf("\nERROR: failed to open hash file\n");
+                exit(1);
+        }
 
 	mdctx = EVP_MD_CTX_new();	/* Initialize new ctx */
 	
@@ -98,32 +106,36 @@ void checksum_select(char *checksum, FILE *input, char *filename, int flag_debug
 	}
 
 	EVP_DigestFinal_ex(mdctx, md_value, &md_len); /* Finalize MD */
+
 	EVP_MD_CTX_free(mdctx); /* Free MD ctx */
 
-        for (i = 0; i < (int)md_len; i++){
-
+        for (i = 0; i < (int)md_len; i++)
+	{
+		fprintf(hash_fp, "%02x",md_value[i]); /* appends hash to file */
+		
 		/* debug */
         	if (flag_debug == 1)
         		printf("%02x", md_value[i]); /* prints hash */
         }
-	
+
 	/* debug */
         if (flag_debug == 1)
         	printf("  %s\n", filename); /* appends filename to print hash */
+
+	fputs("  ", hash_fp); 		/* appends space between hash and path */
+        fputs(filepath, hash_fp); 	/* appends filepath */
+        fputs("\n", hash_fp);
+        fclose(hash_fp);		/* closes file */
 }
 
 /* recurses directory and then hands off files to checkum_select() */
-void directory_recursion(char *filepath, char *checksum, int flag_debug)
+void directory_recursion(char *filepath, char *checksum, char *hash_file, int flag_debug)
 {
 	DIR *dir;			/* directory pointer */
 	FILE *fp;			/* file pointer */
 	struct dirent *ent;		/* dirent object */ 
 	char *filename; 		/* file name variable */
 	char path_buff[PATH_MAX + 1]; 	/* stores file path */
-
-	/* debug */	
-	if (flag_debug == 1)
-		printf("debug> opendir\n");
 
 	dir = opendir(filepath);	/* opens input file path */
 
@@ -134,10 +146,6 @@ void directory_recursion(char *filepath, char *checksum, int flag_debug)
 	{
 		if (strcmp(ent->d_name, ".") != 0 && strcmp(ent->d_name, "..") != 0)
 		{
-			/* debug */
-			if (flag_debug == 1)
-				printf("debug> while loop\n");
-
 			strcpy(path_buff, filepath);		/* copies input_file_path to path_buff */
 			strcat(path_buff, "/");			/* appends / to path_buff */
 			strcat(path_buff, ent -> d_name);	/* appends file name to path_buff/ */
@@ -150,14 +158,11 @@ void directory_recursion(char *filepath, char *checksum, int flag_debug)
 			}
 			
 			/* recursive call */
-			directory_recursion(path_buff, checksum, flag_debug);
+			directory_recursion(path_buff, checksum, hash_file, flag_debug);
 		
 			/* debug */	
 			if (flag_debug == 1)
 				printf("debug> full path: %s\n", path_buff);
-
-			if (flag_debug == 1)
-				printf("debug> fopen\n");
 
 			fp = fopen(path_buff, "rb");	/* stores file as binary */
 
@@ -175,30 +180,21 @@ void directory_recursion(char *filepath, char *checksum, int flag_debug)
 			{
 				printf("debug> entry: %s\n", ent -> d_name); 
 				printf("debug> filename: %s\n", filename);
-				printf("debug> checksum_select()\n"); 
 			}
 			
 			/* checksum_select */
-			checksum_select(checksum, fp, filename, flag_debug);
-
-			/* debug */
-			if (flag_debug == 1)
-				printf("debug> fclose\n");
+			checksum_select(checksum, fp, filename, path_buff, hash_file, flag_debug);
 
 			fclose(fp);	/* closes binary file buffer */
 		}	
 	}
-
-	/* debug */
-	if (flag_debug == 1)
-		printf("debug> closedir\n");
 
 	closedir(dir);	/* closes directory buffer */
 }
 
 /* Hasher function */
 /* Hashes files from optichiver and outputs to designated hash file */
-void hasher (char *filepath, char *checksum, /*char *hash_file,*/ int flag_debug)
+void hasher (char *filepath, char *checksum, char *hash_file, int flag_debug)
 {
 	/* debug */
 	if (flag_debug == 1){
@@ -208,5 +204,5 @@ void hasher (char *filepath, char *checksum, /*char *hash_file,*/ int flag_debug
 	}
 
 	/* directory_recursion */
-	directory_recursion(filepath, checksum, flag_debug);
+	directory_recursion(filepath, checksum, hash_file, flag_debug);
 }
