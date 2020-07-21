@@ -23,15 +23,8 @@ void checksum_select(char *checksum, FILE *input, char *filename, int flag_debug
 
 	mdctx = EVP_MD_CTX_new();	/* Initialize new ctx */
 	
-	/* md2 */
-        if (strcmp(checksum, "md2") == 0)
-        {
-		const EVP_MD *EVP_md2();
-		EVP_DigestInit_ex(mdctx, EVP_md2(), NULL); /* Initializes digest type */
-        }
-
 	/* md5 */
-	else if (strcmp(checksum, "md5") == 0)
+	if (strcmp(checksum, "md5") == 0)
         {
 		const EVP_MD *EVP_md5();
 		EVP_DigestInit_ex(mdctx, EVP_md5(), NULL); /* Initializes digest type */

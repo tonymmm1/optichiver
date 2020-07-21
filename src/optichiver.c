@@ -54,7 +54,6 @@ void usage()
 	printf("\n\t\t\t  NONE(default)\t/label/image.jpg");
 	printf("\n\t--hash\t\tEnable hashing");
 	printf("\n\t--checksum\tChecksum algorithm:");
-	printf("\n\t\t\t  md2");
 	printf("\n\t\t\t  md5");
 	printf("\n\t\t\t  sha1");
 	printf("\n\t\t\t  ripemd160");
@@ -208,9 +207,7 @@ int main(int argc, char **argv){
 				checksum_input = optarg;
 				if (flag_hash == 1)
 				{
-					if (strcmp(checksum_input, "md2") == 0)
-                                               	checksum		= "md2";
-					else if (strcmp(checksum_input, "md5") == 0)
+					if (strcmp(checksum_input, "md5") == 0)
 						checksum		= "md5";
 					else if (strcmp(checksum_input, "sha1") == 0)
 						checksum		= "sha1";
