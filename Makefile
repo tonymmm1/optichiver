@@ -1,5 +1,5 @@
 EXEC = optichiver
-HFILES = $(INCLUDE_DIR)/toml.h $(INCLUDE_DIR)/jhead.h $(SOURCE_DIR)/optichiver.h
+HFILES = $(SOURCE_DIR)/optichiver.h
 INCLUDE_DIR = include
 SOURCE = $(EXEC).c
 SOURCE_DIR = src
