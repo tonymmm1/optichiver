@@ -16,10 +16,10 @@ char			*checksum		= "md5";	/* Hash mode */ /* md5 default */
 int			input_path_size;			/* Input path size */
 char			*input_hash_file;			/* Input hash file */
 char			*input_path;				/* Input path */
-char			*label;					/* Label */
-char			*format;				/* Directory format method */
+char			*label			= "disc";	/* Label */
+char			*format			= "NONE";	/* Directory format method */
 char			*output_path;				/* Output path */
-unsigned long long int	size;					/* Size */
+size_t			size			= 4.7E9;	/* Size */
 
 /* Flag variables */
 static int flag_debug;		/* debug 	flag */
@@ -32,53 +32,54 @@ static int flag_skipcheck;	/* skipcheck	flag */
 /* Cli argument output */
 void usage()
 {
-	printf("\nOptichiver: Script for backing up to optical discs");
-	printf("\narguments:");
-	printf("\n\t-h,--help\tShow this help message");
-	printf("\n\t--input\t\tInput path");
-	printf("\n\t--output\tOutput path");
-	printf("\n\t--skipcheck\tSkip system file check");
-	printf("\n\t--size\t\tDisc size:");
-	printf("\n\t\t\t  DVD\t\t4.7GB(default)");
-	printf("\n\t\t\t  DVD-DL\t9.4GB");
-	printf("\n\t\t\t  BD\t\t25GB");
-	printf("\n\t\t\t  BD-DL\t\t50GB");
-	printf("\n\t\t\t  BD-QL\t\t1000GB");
-	printf("\n\t\t\t  (INT)\t\t(INT)B");
-	printf("\n\t--custom\tCustom size");
-	printf("\n\t--label\t\tSet disc label prefix");
-	printf("\n\t--format\tOutput file format");
-	printf("\n\t\t\t  YMD  /label/year/month/day/image.jpg");
-	printf("\n\t\t\t  YM   /label/year/month/image.jpg");
-	printf("\n\t\t\t  Y    /label/year/image.jpg");
-	printf("\n\t\t\t  NONE(default)\t/label/image.jpg");
-	printf("\n\t--hash\t\tEnable hashing");
-	printf("\n\t--checksum\tChecksum algorithm:");
-	printf("\n\t\t\t  md5");
-	printf("\n\t\t\t  sha1");
-	printf("\n\t\t\t  ripemd160");
-	printf("\n\t\t\t  blake2b512");
-	printf("\n\t\t\t  blake2s256");
-	printf("\n\t\t\t  sha224");
-	printf("\n\t\t\t  sha256");
-	printf("\n\t\t\t  sha384");
-	printf("\n\t\t\t  sha512");
-	printf("\n\t--hashfile\tInput hash file");
-	printf("\n\t--verbose\tIncrease output verbosity");
-	printf("\n");
+	printf(
+	"Optichiver: Script for backing up to optical discs"
+	"\nUsage: optichiver [options] ..."
+	"\n\t-h,--help\t\tShow this help message"
+	"\n\t--input PATH\t\tInput path"
+	"\n\t--output PATH\t\tOutput path"
+	"\n\t--skipcheck\t\tSkip system file check"
+	"\n\t--size SIZE\t\tDisc size:"
+	"\n\t\t\t\t  DVD\t\t4.7GB(default)"
+	"\n\t\t\t\t  DVD-DL\t9.4GB"
+	"\n\t\t\t\t  BD\t\t25GB"
+	"\n\t\t\t\t  BD-DL\t\t50GB"
+	"\n\t\t\t\t  BD-QL\t\t1000GB"
+	"\n\t\t\t\t  (INT)\t\t(INT)B\tRequires custom flag"
+	"\n\t--custom\t\tCustom size"
+	"\n\t--label LABEL\t\tSet disc label prefix"
+	"\n\t--format FORMAT\t\tOutput file format"
+	"\n\t\t\t\t  YMD  /label/year/month/day/image.jpg"
+	"\n\t\t\t\t  YM   /label/year/month/image.jpg"
+	"\n\t\t\t\t  Y    /label/year/image.jpg"
+	"\n\t\t\t\t  NONE(default)\t/label/image.jpg"
+	"\n\t--hash\t\t\tEnable hashing"
+	"\n\t--checksum CHECKSUM\tChecksum algorithms:"
+	"\n\t\t\t\t  md5"
+	"\n\t\t\t\t  sha1"
+	"\n\t\t\t\t  ripemd160"
+	"\n\t\t\t\t  blake2b512"
+	"\n\t\t\t\t  blake2s256"
+	"\n\t\t\t\t  sha224"
+	"\n\t\t\t\t  sha256"
+	"\n\t\t\t\t  sha384"
+	"\n\t\t\t\t  sha512"
+	"\n\t--hashfile PATH\t\tFile for storing hashes of all input files"
+	"\n\t--verbose\t\tIncrease output verbosity"
+	"\n");
 }
 
-int main(int argc, char **argv){
+int main(int argc, char **argv)
+{
 	char *size_input;
 	char *format_input;
 	char *checksum_input;
+	double time_total;
 	
 	/* Time counting start */
-	clock_t time_start, time_end;
-	time_start = clock();
+	struct timespec start, end;
+	clock_gettime(CLOCK_REALTIME, &start);
 	
-	printf("Optichiver\n");
-
 	/* Cli arguments */
 	int opt;
 
@@ -168,7 +169,7 @@ int main(int argc, char **argv){
 						{
 							printf("debug> optarg: %s\n", optarg);
 							printf("debug> size_input: %s\n", size_input);
-							printf("debug> size: %llu Bytes\n", size);
+							printf("debug> size: %lu Bytes\n", size);
 						}
 					}
 					else
@@ -249,15 +250,27 @@ int main(int argc, char **argv){
 				usage();
 		}
 	}
-	/* Start input checksum photos thread */
+
+	if (flag_debug == 1)
+		printf("\ndebug> optichiver hasher() call\n");
+
+	/* input file hashes */
 	if (flag_hash == 1 && input_path != NULL && input_hash_file != NULL)
 		hasher(input_path, checksum, input_hash_file, flag_debug);
-	
+
+	if (flag_debug == 1)
+		printf("\ndebug> optichiver file_sorter() call\n");
+
+	/* file_sorter() */
+	if (input_path != NULL && output_path != NULL)
+		file_sorter(input_path, output_path, size, format, label, flag_debug);
+
 	/* Time counting end */
 	if (!flag_help)
 	{
-		time_end = clock(); 
-		double time_total = ((double)(time_end - time_start))/CLOCKS_PER_SEC;
+		clock_gettime(CLOCK_REALTIME, &end);
+		time_total = (end.tv_sec - start.tv_sec) + 
+			(end.tv_nsec - start.tv_nsec) / 1E9;
 		printf("\nOptichiver complete in %.3f seconds\n", time_total);
 	}
 	

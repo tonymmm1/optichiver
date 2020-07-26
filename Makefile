@@ -4,7 +4,7 @@ INCLUDE_DIR = include
 SOURCE = $(EXEC).c
 SOURCE_DIR = src
 
-CFLAGS = -std=c89 -Wall -Wextra -fpic -I$(INCLUDE_DIR)
+CFLAGS = -std=gnu89 -Wall -Wextra -fpic -I$(INCLUDE_DIR)
 LDFLAGS:=$(shell dpkg-buildflags --get LDFLAGS)
 
 ifdef DEBUG
@@ -16,7 +16,7 @@ endif
 all: $(EXEC)
 
 $(EXEC): $(SOURCE_DIR)/$(SOURCES) $(HFILES) 
-	$(CC) $(CFLAGS) $(LDFLAGS) -o $(EXEC) $(SOURCE_DIR)/$(SOURCE) $(HFILES) -lcrypto 
+	$(CC) $(CFLAGS) $(LDFLAGS) -o $(EXEC) $(SOURCE_DIR)/$(SOURCE) $(HFILES) -lcrypto
 
 clean: 
-	 rm -f $(EXEC) $(SOURCE_DIR)/*.o $(objs)
+	 rm -f $(EXEC) $(SOURCE_DIR)/*.o 
