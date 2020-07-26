@@ -1,0 +1,99 @@
+kind: pipeline
+type: docker
+name: AMD64_Debian
+platform: 
+  arch: amd64
+
+steps:
+  - name: build
+    image: debian:latest
+    commands: 
+      - apt-get update -y && apt-get install -y make gcc libssl-dev exiv2 
+      - make
+      - ./optichiver -h
+---
+kind: pipeline
+type: docker
+name: AMD64_CentOS7
+platform: 
+  arch: amd64
+
+steps:
+  - name: build
+    image: centos:7
+    failure: ignore
+    commands: 
+      - yum update -y && yum install -y make gcc openssl-devel exiv2 
+      - make
+      - ./optichiver -h
+---
+kind: pipeline
+type: docker
+name: AMD64_CentOS8
+platform: 
+  arch: amd64
+
+steps:
+  - name: build
+    image: centos:8
+    commands: 
+      - yum update -y && yum install -y make gcc openssl-devel exiv2 
+      - make
+      - ./optichiver -h
+---
+kind: pipeline
+type: docker
+name: AMD64_Fedora
+platform:
+  arch: amd64
+
+steps:
+  - name: build
+    image: fedora:latest
+    commands:
+      - dnf update -y && dnf install -y make gcc openssl-devel exiv2
+      - make
+      - ./optichiver -h
+---
+kind: pipeline
+type: docker
+name: AMD64_Ubuntu18.04
+platform:
+  arch: amd64
+
+steps:
+  - name: build
+    image: ubuntu:18.04
+    commands:
+      - apt-get update -y && apt-get install -y make gcc libssl-dev exiv2 
+      - make
+      - ./optichiver -h
+---
+kind: pipeline
+type: docker
+name: AMD64_Ubuntu20.04
+platform:
+  arch: amd64
+
+steps:
+  - name: build
+    image: ubuntu:20.04
+    commands:
+      - apt-get update -y && apt-get install -y make gcc libssl-dev exiv2 
+      - make
+      - ./optichiver -h
+---
+
+kind: pipeline
+type: docker
+name: ARM64_Debian
+platform: 
+  arch: arm64
+
+steps:
+  - name: build
+    image: debian:latest
+    commands: 
+      - apt-get update -y && apt-get install -y make gcc libssl-dev exiv2 
+      - make
+      - ./optichiver -h
