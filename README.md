@@ -1,4 +1,4 @@
-[![Build Status](https://drone.magnatox.com/api/badges/tonymmm1/optichiver/status.svg?ref=refs/heads/master)](https://drone.magnatox.com/tonymmm1/optichiver)
+[![Build Status](https://drone.magnatox.com/api/badges/tonymmm1/optichiver/status.svg?ref=refs/heads/c_optichiver)](https://drone.magnatox.com/tonymmm1/optichiver)
 
 # Release: 0.0.1
 ## C_Optichiver
