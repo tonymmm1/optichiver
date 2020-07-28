@@ -9,7 +9,7 @@ C program for splitting image files into separate directories according to speci
 
 - Unix/Linux 
 - [exiv2](https://www.exiv2.org/)
-- [OpenSSL Headers](https://openssl.org)
+- [OpenSSL Headers 1.1.0+](https://openssl.org)
 
 ### Build: 
 
