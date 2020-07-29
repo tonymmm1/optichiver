@@ -146,46 +146,49 @@ void directory_recursion(char *filepath, char *checksum, char *hash_file, int fl
 	{
 		if (strcmp(ent->d_name, ".") != 0 && strcmp(ent->d_name, "..") != 0)
 		{
-			strcpy(path_buff, filepath);		/* copies input_file_path to path_buff */
-			strcat(path_buff, "/");			/* appends / to path_buff */
-			strcat(path_buff, ent -> d_name);	/* appends file name to path_buff/ */
-
-			/* debug */
-			if (flag_debug == 1)
+			if (ent -> d_type == DT_REG) /* run only for files */
 			{
-				printf("debug> path: %s\n", path_buff);
-				printf("debug> directory_recursion\n");
-			}
+				strcpy(path_buff, filepath);		/* copies input_file_path to path_buff */
+				strcat(path_buff, "/");			/* appends / to path_buff */
+				strcat(path_buff, ent -> d_name);	/* appends file name to path_buff/ */
+
+				/* debug */
+				if (flag_debug == 1)
+				{
+					printf("debug> path: %s\n", path_buff);
+					printf("debug> directory_recursion\n");
+				}
+				
+				/* recursive call */
+				directory_recursion(path_buff, checksum, hash_file, flag_debug);
 			
-			/* recursive call */
-			directory_recursion(path_buff, checksum, hash_file, flag_debug);
-		
-			/* debug */	
-			if (flag_debug == 1)
-				printf("debug> full path: %s\n", path_buff);
+				/* debug */	
+				if (flag_debug == 1)
+					printf("debug> full path: %s\n", path_buff);
 
-			fp = fopen(path_buff, "rb");	/* stores file as binary */
+				fp = fopen(path_buff, "rb");	/* stores file as binary */
 
-			/* debug */
-			if (fp == NULL)
-			{
-				printf("\nERROR: failed to read binary\n");
-				exit(1);
-			}
+				/* debug */
+				if (fp == NULL)
+				{
+					printf("\nERROR: failed to read binary\n");
+					exit(1);
+				}
 
-			filename = ent -> d_name;	/* stores just file name */
+				filename = ent -> d_name;	/* stores just file name */
 	
-			/* debug */
-			if (flag_debug == 1)
-			{
-				printf("debug> entry: %s\n", ent -> d_name); 
-				printf("debug> filename: %s\n", filename);
-			}
-			
-			/* checksum_select */
-			checksum_select(checksum, fp, filename, path_buff, hash_file, flag_debug);
+				/* debug */
+				if (flag_debug == 1)
+				{
+					printf("debug> entry: %s\n", ent -> d_name); 
+					printf("debug> filename: %s\n", filename);
+				}
+				
+				/* checksum_select */
+				checksum_select(checksum, fp, filename, path_buff, hash_file, flag_debug);
 
-			fclose(fp);	/* closes binary file buffer */
+				fclose(fp);	/* closes binary file buffer */
+			}
 		}	
 	}
 
