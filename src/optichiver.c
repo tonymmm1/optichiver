@@ -22,6 +22,7 @@ char			*output_path;				/* Output path */
 size_t			size			= 4.7E9;	/* Size */
 
 /* Flag variables */
+static int flag_custom;		/* custom	flag */
 static int flag_debug;		/* debug 	flag */
 static int flag_hash;		/* hash 	flag */
 static int flag_help;		/* help		flag */
@@ -93,6 +94,7 @@ int main(int argc, char **argv)
 			{"output", required_argument, 0, 'o'},
 			{"skipcheck", no_argument, 0, 'a'},
 			{"size", required_argument, 0, 'b'},
+			{"custom", no_argument, 0, 'k'},
 			{"label", required_argument, 0, 'd'},
 			{"format", required_argument, 0, 'f'},
 			{"hash", no_argument, 0, 'j'},
@@ -159,7 +161,7 @@ int main(int argc, char **argv)
 					size = 5E10;
 				else if (strcmp(size_input, "BD-QL") == 0)
 					size = 1E11;
-				else
+				else if (flag_custom == 1)
 				{
 					/* check if input is integer */
 					if ((atoi(size_input) != 0))
@@ -178,6 +180,14 @@ int main(int argc, char **argv)
 						exit(1);
 					}
 				}
+				break;
+
+			/* custom */
+			case 'k':
+				flag_custom = 1;
+				/* debug */
+				if (flag_debug == 1)
+					printf("debug> custom: %i\n", flag_skipcheck);
 				break;
 
 			/* label */
