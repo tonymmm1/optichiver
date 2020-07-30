@@ -93,7 +93,6 @@ size_t file_sizer(char *filepath, int flag_debug)
 /* extracts exif tag datetime from file */
 char *file_datetime(char *filepath, int flag_debug)
 {
-	size_t n;							/* loop variable */
 	static char datetime[1024];				 	/* stores date and year of program */
 	FILE *fpcommand;						/* command file pointer */
 	char command[ARG_MAX];						/* command string */
@@ -111,15 +110,18 @@ char *file_datetime(char *filepath, int flag_debug)
 		exit(1);
 	}
 
-	while ((n = fread(datetime, 1, sizeof(datetime), fpcommand)) != 0) /* reads in command output */
+	if (fgets(datetime, sizeof(datetime), fpcommand) != NULL)	/* reads in command output */
 	{
 		/* debug */
 		if (flag_debug == 1)
 			printf("debug> file_datetime()\tdatetime: %s\n", datetime);
+
+		return datetime; /* returns datetime */
 	}
+	else
+		return NULL;
 
 	pclose(fpcommand); /* closes command process */
-	return datetime; /* returns datetime */
 }
 
 /* sorts files into directories specified by input size */
@@ -238,7 +240,16 @@ void file_sorter(char *input_file_path, char *output_file_path, size_t size, cha
 					/* folder_path = /output_file_path/folder */
 					printf("folder_path line: %d path: %s\n", __LINE__, folder_path);
 				}
-			
+
+				/* increment folder counter if size is met */
+				if (folder_size + file_size > size)
+				{
+					folder += 1;	/* increment folder count */
+					if (flag_debug == 1)
+						printf("debug> file_sorter()\tfolder counter: %d\n", folder);
+					folder_size = 0; /* reset folder size */
+				}
+
 				/* creates folder name label_0000 */
 				strcat(folder_path, "/");
 				strcat(folder_path, label);
@@ -251,27 +262,6 @@ void file_sorter(char *input_file_path, char *output_file_path, size_t size, cha
 				sprintf(folder_buffer, "%d", folder);
 				strcat(folder_path, folder_buffer);
 				path_creator(folder_path, flag_debug);
-
-				/* increment folder counter if size is met */
-				if (folder_size + file_size > size)
-				{
-					folder += 1;	/* increment folder count */
-					if (flag_debug == 1)
-						printf("debug> file_sorter()\tfolder counter: %d\n", folder);
-					/* creates folder name label_0000 */
-					strcat(folder_path, "/");
-					strcat(folder_path, label);
-					if (folder < 10)
-						strcat(folder_path, "000");
-					else if (folder > 10 && folder < 100)
-						strcat(folder_path, "00");
-					else if (folder > 100 && folder < 1000)
-						strcat(folder_path, "0");
-					sprintf(folder_path, "%d", folder + 1);
-					strcat(folder_path, folder_buffer);
-					path_creator(folder_path, flag_debug);
-					folder_size = 0;
-				}
 
 				/* debug */
 				if (flag_debug == 1)
