@@ -10,26 +10,6 @@
 /* Headers */
 #include "optichiver.h"
 
-
-/* Empty Variable Declarations */
-char			*checksum		= "md5";	/* Hash mode */ /* md5 default */
-int			input_path_size;			/* Input path size */
-char			*input_hash_file;			/* Input hash file */
-char			*input_path;				/* Input path */
-char			*label			= "disc";	/* Label */
-char			*format			= "NONE";	/* Directory format method */
-char			*output_path;				/* Output path */
-size_t			size			= 4.7E9;	/* Size */
-
-/* Flag variables */
-static int flag_custom;		/* custom	flag */
-static int flag_debug;		/* debug 	flag */
-static int flag_hash;		/* hash 	flag */
-static int flag_help;		/* help		flag */
-static int flag_skipcheck;	/* skipcheck	flag */
-
-/* Static Variable Declarations */
-
 /* Cli argument output */
 void usage()
 {
@@ -72,14 +52,31 @@ void usage()
 
 int main(int argc, char **argv)
 {
-	char *size_input;
-	char *format_input;
-	char *checksum_input;
+	/* Variable Declarations */
+	char			*checksum		= "md5",	/* Hash mode */ /* md5 default */
+	 			*checksum_input,			/* Checksum input */
+				*format			= "NONE",	/* Directory format method */
+	 			*format_input,				/* Format input */
+				input_hash_file[PATH_MAX + 1],		/* Input hash file */
+				input_path[PATH_MAX + 1],		/* Input path */
+				*label			= "disc",	/* Label */
+				output_path[PATH_MAX + 1],		/* Output path */
+	 			*size_input;				/* Size input */
+
+	/*size_t		input_path_size;*/			/* Input path size */
+	size_t			size			= 4.7E9;	/* Size */
+
+	/* Flag variables */
+	static int	flag_custom,		/* custom	flag */
+			flag_debug,		/* debug 	flag */
+			flag_hash,		/* hash 	flag */
+			flag_help,		/* help		flag */
+			flag_skipcheck;		/* skipcheck	flag */
+
+	/* Time variables */
 	double time_total;
-	
-	/* Time counting start */
-	struct timespec start, end;
-	clock_gettime(CLOCK_REALTIME, &start);
+	struct timespec start, end;	/* time structs */
+	clock_gettime(CLOCK_REALTIME, &start); /* Time counting start */
 	
 	/* Cli arguments */
 	int opt;
@@ -125,7 +122,7 @@ int main(int argc, char **argv)
 
 			/* input */
 			case 'i':
-				input_path = optarg;
+				strcpy(input_path, optarg);
 				/* debug */
 				if (flag_debug == 1)
 					printf("debug> input path: %s\n", input_path);
@@ -133,7 +130,7 @@ int main(int argc, char **argv)
 
 			/* output */
 			case 'o':
-				output_path = optarg;
+				strcpy(output_path, optarg);
 				/* debug */
 				if (flag_debug == 1)
 					printf("debug> output path: %s\n", output_path);
@@ -180,6 +177,9 @@ int main(int argc, char **argv)
 						exit(1);
 					}
 				}
+				/* debug */
+				if (flag_debug == 1)
+					printf("debug> size: %li\n", size);
 				break;
 
 			/* custom */
@@ -193,6 +193,9 @@ int main(int argc, char **argv)
 			/* label */
 			case 'd':
 				label = optarg;
+				/* debug */
+				if (flag_debug == 1)
+					printf("debug> label: %s\n", label);
 				break;
 
 			/* format */
@@ -206,11 +209,17 @@ int main(int argc, char **argv)
 					format = "Y";
 				else
 					format = "NONE";
+				/* debug */
+				if (flag_debug == 1)
+					printf("debug> format: %s\n", format);
 				break;	
 
 			/* hash */
 			case 'j':
 				flag_hash = 1;
+				/* debug */
+				if (flag_debug == 1)
+					printf("debug> hash: %i\n", flag_hash);
 				break;
 
 			/* checksum */
@@ -250,7 +259,10 @@ int main(int argc, char **argv)
 
 			/* hashfile */
 			case 'g':
-				input_hash_file = optarg;
+				strcpy(input_hash_file, optarg);
+				/* debug */
+				if (flag_debug == 1)
+					printf("debug> hashfile: %s\n", input_hash_file);
 				break;
 
 			case '?': 

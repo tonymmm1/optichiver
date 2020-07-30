@@ -12,7 +12,7 @@
 #define ARG_MAX 2097152
 
 /* Checks if path exits and returns 0 */
-int path_checker(char *filepath)
+int path_checker(char filepath[PATH_MAX + 1])
 {	
 	DIR *dp;	/* directory pointer */
 
@@ -27,7 +27,7 @@ int path_checker(char *filepath)
 }
 
 /* runs path_checker() then runs mkdir() */
-void path_creator(char *filepath, int flag_debug)
+void path_creator(char filepath[PATH_MAX + 1], int flag_debug)
 {
 	int check;
 	
@@ -50,7 +50,7 @@ void path_creator(char *filepath, int flag_debug)
 }
 
 /* runs cp to copy file */
-void file_copy(char *input_file, char *output_path)
+void file_copy(char input_file[PATH_MAX + 1], char output_path[PATH_MAX + 1])
 {
 	FILE *fpcommand;	/* command file pointer	*/
 	char command[ARG_MAX];	/* command string */
@@ -73,7 +73,7 @@ void file_copy(char *input_file, char *output_path)
 }
 
 /* gets size of file */
-size_t file_sizer(char *filepath, int flag_debug)
+size_t file_sizer(char filepath[PATH_MAX + 1], int flag_debug)
 {
 	struct stat st;
 	if (flag_debug == 1)
@@ -91,7 +91,7 @@ size_t file_sizer(char *filepath, int flag_debug)
 }
 
 /* extracts exif tag datetime from file */
-char *file_datetime(char *filepath, int flag_debug)
+char *file_datetime(char filepath[PATH_MAX + 1], int flag_debug)
 {
 	static char datetime[1024];				 	/* stores date and year of program */
 	FILE *fpcommand;						/* command file pointer */
@@ -125,7 +125,7 @@ char *file_datetime(char *filepath, int flag_debug)
 }
 
 /* sorts files into directories specified by input size */
-void file_sorter(char *input_file_path, char *output_file_path, size_t size, char *format, char *label, int flag_debug)
+void file_sorter(char input_file_path[PATH_MAX + 1], char output_file_path[PATH_MAX + 1], size_t size, char *format, char *label, int flag_debug)
 {
 	/* directory variables */
         DIR *dir;				/* directory pointer */
@@ -140,7 +140,7 @@ void file_sorter(char *input_file_path, char *output_file_path, size_t size, cha
 	     folder_path_month[PATH_MAX + 1], 				/* folder path month */
 	     folder_path_day[PATH_MAX + 1], 				/* folder path day */
 	     folder_path_NONE[PATH_MAX + 1]; 				/* folder path NONE */
-	char folder_buffer[PATH_MAX + 1 - strlen(folder_path)];		/* folder count buffer */
+	char folder_buffer[PATH_MAX + 1];				/* folder count buffer */
 
 	/* file variables */
 	size_t check_size;						/* check variables */

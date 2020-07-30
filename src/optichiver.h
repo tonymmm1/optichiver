@@ -5,9 +5,9 @@
 #include "hasher.c"
 
 /* sorter.c */
-void file_sorter(char *input_file_path, char *output_file_path, size_t size, char *format, char *label, int flag_debug);
+void file_sorter(char input_file_path[PATH_MAX + 1], char output_file_path[PATH_MAX + 1], size_t size, char *format, char *label, int flag_debug);
 
 /* hasher.c */
-void hasher (char *filepath, char *checksum, char *hash_file, int flag_debug);
+void hasher (char filepath[PATH_MAX + 1], char *checksum, char hashfile[PATH_MAX + 1], int flag_debug);
 
 #endif
