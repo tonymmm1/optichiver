@@ -67,9 +67,9 @@ int main(int argc, char **argv)
 	size_t			size			= 4.7E9;	/* Size */
 
 	/* Flag variables */
-	static int	flag_custom,		/* custom	flag */
-			flag_debug,		/* debug 	flag */
-			flag_hash,		/* hash 	flag */
+	static int	flag_custom = 0,	/* custom	flag */
+			flag_debug = 0,		/* debug 	flag */
+			flag_hash = 0,		/* hash 	flag */
 			flag_help,		/* help		flag */
 			flag_skipcheck;		/* skipcheck	flag */
 
@@ -276,17 +276,22 @@ int main(int argc, char **argv)
 	if (flag_debug == 1)
 		printf("\ndebug> optichiver hasher() call\n");
 
-	/* input file hashes */
+	/* hashing */
 	if (flag_hash == 1 && input_path != NULL && input_hash_file != NULL)
-		hasher(input_path, checksum, input_hash_file, flag_debug);
+		/* input file hasher */
+		hasher(input_path, checksum, input_hash_file, 1, flag_debug);
 
 	if (flag_debug == 1)
 		printf("\ndebug> optichiver file_sorter() call\n");
 
 	/* file_sorter() */
-	if (input_path != NULL && output_path != NULL)
+	if (input_path != NULL && output_path != NULL && format != NULL)
 		file_sorter(input_path, output_path, size, format, label, flag_debug);
-
+	
+	/* output file hasher */
+	if (flag_hash == 1 && output_path != NULL)
+		output_hasher(output_path, checksum, flag_debug);
+	
 	/* Time counting end */
 	if (!flag_help)
 	{

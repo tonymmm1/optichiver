@@ -12,7 +12,7 @@
 #define BUFF_SIZE 4096
 
 /* hasher function */
-void hasher(char filepath[PATH_MAX + 1], char *checksum, char hashfile[PATH_MAX + 1], int flag_debug)
+void hasher(char filepath[PATH_MAX + 1], char *checksum, char hashfile[PATH_MAX + 1], int path_abs, int flag_debug)
 {
 	/* directory Variables */
 	DIR *dir;					/* directory pointer */
@@ -61,7 +61,7 @@ void hasher(char filepath[PATH_MAX + 1], char *checksum, char hashfile[PATH_MAX 
 					printf("\ndebug> hasher()\tfull path: %s\n", path_buff);
 
 				/* recursive call */
-				hasher(path_buff, checksum, hashfile, flag_debug);
+				hasher(path_buff, checksum, hashfile, path_abs, flag_debug);
 				
 				/* debug */
 				if (flag_debug == 1)
@@ -175,7 +175,12 @@ void hasher(char filepath[PATH_MAX + 1], char *checksum, char hashfile[PATH_MAX 
 					printf("  %s\n", filename); /* appends filename to print hash */
 
 				fputs("  ", hashfile_fp); 	/* appends space between hash and path */
-				fputs(path_buff, hashfile_fp);	/* appends filepath */
+				/* absolute path */
+				if (path_abs == 1)
+					fputs(path_buff, hashfile_fp);/* appends filename */
+				/* relative path */
+				else if (path_abs == 0)
+					fputs(filename, hashfile_fp);	
 				fputs("\n", hashfile_fp);
 
 				fclose(hash_fp);		/* closes file */
@@ -192,4 +197,36 @@ void hasher(char filepath[PATH_MAX + 1], char *checksum, char hashfile[PATH_MAX 
 	/* debug */
 	if (flag_debug == 1)
 		printf("debug> -----hash() end-----\n");
+}
+
+void output_hasher(char filepath[PATH_MAX + 1], char *checksum, int flag_debug)
+{
+	DIR *dir;
+	struct dirent *ent;
+	char	path_buff[PATH_MAX + 1],
+		output_path[PATH_MAX + 1];
+
+	dir = opendir(filepath);
+	if (!dir)
+		return;
+
+	while ((ent = readdir(dir)) != NULL)
+	{
+		if(ent->d_type == DT_DIR && strcmp(ent->d_name, ".") != 0  && strcmp(ent->d_name, "..") != 0)
+		{
+			/* builds path string */
+			strcpy(path_buff, filepath);
+			strcat(path_buff, "/");
+			strcat(path_buff, ent -> d_name);
+			/* builds hash file string */
+			strcpy(output_path, path_buff);
+			strcat(output_path, "/");
+			strcat(output_path, "hashes.txt");
+			
+			/* recursive call */
+			output_hasher(path_buff, checksum, flag_debug);
+
+			hasher(path_buff, checksum, output_path, 0, flag_debug);
+		}
+	}
 }
