@@ -62,16 +62,14 @@ int main(int argc, char **argv)
 				*label			= "disc",	/* Label */
 				output_path[PATH_MAX + 1],		/* Output path */
 	 			*size_input;				/* Size input */
-
-	/*size_t		input_path_size;*/			/* Input path size */
 	size_t			size			= 4.7E9;	/* Size */
 
 	/* Flag variables */
 	static int	flag_custom = 0,	/* custom	flag */
 			flag_debug = 0,		/* debug 	flag */
 			flag_hash = 0,		/* hash 	flag */
-			flag_help,		/* help		flag */
-			flag_skipcheck;		/* skipcheck	flag */
+			flag_help = 0,		/* help		flag */
+			flag_skipcheck = 0;	/* skipcheck	flag */
 
 	/* Time variables */
 	double time_total;
@@ -270,6 +268,20 @@ int main(int argc, char **argv)
 
 			default:
 				usage();
+		}
+	}
+
+	/* create output path */
+	if  (output_path != NULL)
+		path_creator(output_path, flag_debug);
+
+	/* freespace checker */
+	if (flag_skipcheck == 0)
+	{
+		if (freespace_checker(input_path, output_path, flag_debug) != 0)
+		{
+			printf("\nERROR: not enough freespace in output path: %s\n", output_path);
+			exit(1);
 		}
 	}
 
