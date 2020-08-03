@@ -271,47 +271,45 @@ int main(int argc, char **argv)
 		}
 	}
 
-	/* create output path */
-	if  (output_path != NULL)
-		path_creator(output_path, flag_debug);
-
-	/* freespace checker */
-	if (flag_skipcheck == 0)
-	{
-		if (freespace_checker(input_path, output_path, flag_debug) != 0)
-		{
-			printf("\nERROR: not enough freespace in output path: %s\n", output_path);
-			exit(1);
-		}
-	}
-
-	if (flag_debug == 1)
-		printf("\ndebug> optichiver hasher() call\n");
-
-	/* hashing */
-	if (flag_hash == 1 && input_path != NULL && input_hash_file != NULL)
-		/* input file hasher */
-		hasher(input_path, checksum, input_hash_file, 1, flag_debug);
-
-	if (flag_debug == 1)
-		printf("\ndebug> optichiver file_sorter() call\n");
-
-	/* file_sorter() */
-	if (input_path != NULL && output_path != NULL && format != NULL)
-		file_sorter(input_path, output_path, size, format, label, flag_debug);
-	
-	/* output file hasher */
-	if (flag_hash == 1 && output_path != NULL)
-		output_hasher(output_path, checksum, flag_debug);
-	
-	/* Time counting end */
 	if (!flag_help)
 	{
+		/* create output path */
+		if  (output_path != NULL)
+			path_creator(output_path, flag_debug);
+
+		/* freespace checker */
+		if (flag_skipcheck == 0)
+		{
+			if (freespace_checker(input_path, output_path, flag_debug) != 0)
+			{
+				printf("\nERROR: not enough freespace in output path: %s\n", output_path);
+				exit(1);
+			}
+		}
+
+		if (flag_debug == 1)
+			printf("\ndebug> optichiver hasher() call\n");
+
+		/* hashing */
+		if (flag_hash == 1 && input_path != NULL && input_hash_file != NULL)
+			/* input file hasher */
+			hasher(input_path, checksum, input_hash_file, 1, flag_debug);
+
+		if (flag_debug == 1)
+			printf("\ndebug> optichiver file_sorter() call\n");
+
+		/* file_sorter() */
+		if (input_path != NULL && output_path != NULL && format != NULL)
+			file_sorter(input_path, output_path, size, format, label, flag_debug);
+		
+		/* output file hasher */
+		if (flag_hash == 1 && output_path != NULL)
+			output_hasher(output_path, checksum, flag_debug);
+		/* Time counting end */
 		clock_gettime(CLOCK_REALTIME, &end);
 		time_total = (end.tv_sec - start.tv_sec) + 
 			(end.tv_nsec - start.tv_nsec) / 1E9;
 		printf("\nOptichiver complete in %.3f seconds\n", time_total);
-	}
-	
+	}	
 	return 0;
 }	
