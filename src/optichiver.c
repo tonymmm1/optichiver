@@ -2,6 +2,7 @@
 #include <ctype.h>
 #include <dirent.h>
 #include <getopt.h>
+#include <pthread.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -25,7 +26,7 @@ void usage()
 	"\n\t\t\t\t  DVD-DL\t9.4GB"
 	"\n\t\t\t\t  BD\t\t25GB"
 	"\n\t\t\t\t  BD-DL\t\t50GB"
-	"\n\t\t\t\t  BD-QL\t\t1000GB"
+	"\n\t\t\t\t  BD-QL\t\t100GB"
 	"\n\t\t\t\t  (INT)\t\t(INT)B\tRequires custom flag"
 	"\n\t--custom\t\tCustom size"
 	"\n\t--label LABEL\t\tSet disc label prefix"

@@ -44,7 +44,7 @@ Usage: optichiver [options] ...
 				  DVD-DL	9.4GB
 				  BD		25GB
 				  BD-DL		50GB
-				  BD-QL		1000GB
+				  BD-QL		100GB
 				  (INT)		(INT)B	Requires custom flag
 	--custom		Custom size
 	--label LABEL		Set disc label prefix
