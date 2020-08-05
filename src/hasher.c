@@ -40,35 +40,34 @@ void hasher(char filepath[PATH_MAX + 1], char *checksum, char hashfile[PATH_MAX 
 	{
 		if (strcmp(ent->d_name, ".") != 0 && strcmp(ent->d_name, "..") != 0)
 		{
-			if (ent -> d_type == DT_REG) /* run only for files */
+			/* debug */
+			if (flag_debug == 1)
 			{
-				/* debug */
-				if (flag_debug == 1)
-				{
-					/* print arbitrary line of separation */
-					printf("\n-------------------------------------------------------------------------------------------------------------------------------------------------\n");
-					printf("%s\n", ent -> d_name);
-				}
+				/* print arbitrary line of separation */
+				printf("\n-------------------------------------------------------------------------------------------------------------------------------------------------\n");
+				printf("%s\n", ent -> d_name);
+			}
 
-				/* filepath */
-				strcpy(path_buff, filepath);		/* copies filepath to hash struct */
-				strcat(path_buff, "/");			/* appends / to hash struct */
-				strcat(path_buff, ent -> d_name);	/* appends file name to hash struct/ */
-				filename = ent -> d_name;		/* copies file name to hash struct */
+			/* filepath */
+			strcpy(path_buff, filepath);		/* copies filepath to hash struct */
+			strcat(path_buff, "/");			/* appends / to hash struct */
+			strcat(path_buff, ent -> d_name);	/* appends file name to hash struct/ */
+			filename = ent -> d_name;		/* copies file name to hash struct */
 
-				/* debug */
-				if (flag_debug == 1)
-					printf("\ndebug> hasher()\tfull path: %s\n", path_buff);
+			/* debug */
+			if (flag_debug == 1)
+				printf("\ndebug> hasher()\tfull path: %s\n", path_buff);
 
-				/* recursive call */
-				hasher(path_buff, checksum, hashfile, path_abs, flag_debug);
-				
-				/* debug */
-				if (flag_debug == 1)
-					printf("debug> hasher()\tentry: %s\n", ent -> d_name);
-				
+			/* recursive call */
+			hasher(path_buff, checksum, hashfile, path_abs, flag_debug);
+			
+			/* debug */
+			if (flag_debug == 1)
+				printf("debug> hasher()\tentry: %s\n", ent -> d_name);
+			
+			if (ent->d_type == DT_REG)
+			{
 				mdctx = EVP_MD_CTX_new();	/* Initialize new ctx */
-
 				hash_fp = fopen(path_buff, "rb"); /* opens file to hash */
 				if (hash_fp == NULL)
 				{
@@ -185,11 +184,11 @@ void hasher(char filepath[PATH_MAX + 1], char *checksum, char hashfile[PATH_MAX 
 
 				fclose(hash_fp);		/* closes file */
 				fclose(hashfile_fp);		/* closes file */
-
-				if (flag_debug == 1)
-					/* print arbitrary line of separation */
-					printf("-------------------------------------------------------------------------------------------------------------------------------------------------\n");
 			}
+
+			if (flag_debug == 1)
+				/* print arbitrary line of separation */
+				printf("-------------------------------------------------------------------------------------------------------------------------------------------------\n");
 		}
 	}
 	closedir(dir);	/* close directory */

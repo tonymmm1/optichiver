@@ -119,35 +119,35 @@ void file_sorter(char input_file_path[PATH_MAX + 1], char output_file_path[PATH_
         {
                 if (strcmp(ent->d_name, ".") != 0 && strcmp(ent->d_name, "..") != 0)
                 {
-			if (ent -> d_type == DT_REG) /* run only for files */
+			/* debug */
+			if (flag_debug == 1)
 			{
-				/* debug */
-				if (flag_debug == 1)
-				{
-					/* print arbitrary line of separation */
-					printf("\n-------------------------------------------------------------------------------------------------------------------------------------------------\n");
-					printf("%s\n", ent -> d_name);
-				}
+				/* print arbitrary line of separation */
+				printf("\n-------------------------------------------------------------------------------------------------------------------------------------------------\n");
+				printf("%s\n", ent -> d_name);
+			}
 
-				/* output path */
-				strcpy(folder_path, output_file_path);	/* copies output file path */
-				path_creator(folder_path, flag_debug);	/* creates output file path */
+			/* output path */
+			strcpy(folder_path, output_file_path);	/* copies output file path */
+			path_creator(folder_path, flag_debug);	/* creates output file path */
 
-				/* input path */
-				strcpy(path_buff, input_file_path);	/* copies input_file_path to path_buff */
-				strcat(path_buff, "/");                 /* appends / to path_buff */
-				strcat(path_buff, ent -> d_name);       /* appends file name to path_buff/ */
+			/* input path */
+			strcpy(path_buff, input_file_path);	/* copies input_file_path to path_buff */
+			strcat(path_buff, "/");                 /* appends / to path_buff */
+			strcat(path_buff, ent -> d_name);       /* appends file name to path_buff/ */
 
-				/* debug */
-				if (flag_debug == 1)
-				{
-					printf("\ndebug> file_sorter()\tfull path: %s\n", path_buff);
-					printf("debug> file_sorter()\tdirectory_recursion\n");
-				}
+			/* debug */
+			if (flag_debug == 1)
+			{
+				printf("\ndebug> file_sorter()\tfull path: %s\n", path_buff);
+				printf("debug> file_sorter()\tdirectory_recursion\n");
+			}
 
-				/* recursive call */
-				file_sorter(path_buff, output_file_path, size, format, label, flag_debug);
-				
+			/* recursive call */
+			file_sorter(path_buff, output_file_path, size, format, label, flag_debug);
+		
+			if (ent -> d_type == DT_REG)
+			{
 				/* check for format to extract exif tags */
 				if (!(strcmp(format, "NONE") == 0))
 					if((check = file_datetime(path_buff, flag_debug)) != NULL)
@@ -299,7 +299,7 @@ void file_sorter(char input_file_path[PATH_MAX + 1], char output_file_path[PATH_
 							/* debug */
 							if (flag_debug == 1)
 								printf("folder_path line: %d path: %s\n", __LINE__, folder_path_NONE);
-																	 
+																 
 							file_copy(path_buff, folder_path_NONE);	/* copies input file to output folder */
 						}
 					}
