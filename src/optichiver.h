@@ -2,10 +2,14 @@
 #define OPTICHIVER_H
 #define ARG_MAX 2097152
 
+#include "file_header.c"
 #include "path_creator.c"
 #include "freespace.c"
 #include "hasher.c"
 #include "sorter.c"
+
+/* file_header.c */
+void file_header(char filepath[PATH_MAX + 1]);
 
 /* path_creator.c */
 void path_creator(char filepath[PATH_MAX + 1], int flag_debug);

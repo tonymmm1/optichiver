@@ -11,7 +11,7 @@
 /* Headers */
 #include "optichiver.h"
 
-/* Cli argument output */
+/* Cli argument usage */
 void usage()
 {
 	printf(
@@ -51,34 +51,36 @@ void usage()
 	"\n");
 }
 
+/* main function */
+/* handles function calls and cli input */
 int main(int argc, char **argv)
 {
 	/* Variable Declarations */
-	char			*checksum		= "md5",	/* Hash mode */ /* md5 default */
+	char			*checksum		= "md5",	/* Hash mode */ 		/* md5 default */
 	 			*checksum_input,			/* Checksum input */
-				*format			= "NONE",	/* Directory format method */
+				*format			= "NONE",	/* Directory format method */	/* NONE default */
 	 			*format_input,				/* Format input */
 				input_hash_file[PATH_MAX + 1],		/* Input hash file */
 				input_path[PATH_MAX + 1],		/* Input path */
-				*label			= "disc",	/* Label */
+				*label			= "disc",	/* Label */			/* disc default */
 				output_path[PATH_MAX + 1],		/* Output path */
 	 			*size_input;				/* Size input */
-	size_t			size			= 4.7E9;	/* Size */
+	size_t			size			= 4.7E9;	/* Size */			/* DVD default */
 
 	/* Flag variables */
-	static int	flag_custom = 0,	/* custom	flag */
-			flag_debug = 0,		/* debug 	flag */
-			flag_hash = 0,		/* hash 	flag */
-			flag_help = 0,		/* help		flag */
-			flag_skipcheck = 0;	/* skipcheck	flag */
+	static int	flag_custom = 0,	/* flag	custom */
+			flag_debug = 0,		/* flag	debug */
+			flag_hash = 0,		/* flag	hash */
+			flag_help = 0,		/* flag	help */
+			flag_skipcheck = 0;	/* flag	skipcheck */
 
 	/* Time variables */
-	double time_total;
-	struct timespec start, end;	/* time structs */
-	clock_gettime(CLOCK_REALTIME, &start); /* Time counting start */
+	double time_total;			/* time variable */
+	struct timespec start, end;		/* time structs */
+	clock_gettime(CLOCK_REALTIME, &start);	/* Time counting start */
 	
 	/* Cli arguments */
-	int opt;
+	int opt;	/* stores argument */
 
 	while (1)
 	{
@@ -278,24 +280,30 @@ int main(int argc, char **argv)
 		if  (output_path != NULL)
 			path_creator(output_path, flag_debug);
 
+		/* debug */
+		if (flag_debug == 1)
+			printf("\ndebug> optichiver freespace_checker() call\n");
+
 		/* freespace checker */
 		if (flag_skipcheck == 0)
-		{
 			if (freespace_checker(input_path, output_path, flag_debug) != 0)
 			{
 				printf("\nERROR: not enough freespace in output path: %s\n", output_path);
 				exit(1);
 			}
-		}
 
+		/* debug */
 		if (flag_debug == 1)
 			printf("\ndebug> optichiver hasher() call\n");
 
-		/* hashing */
+		/* input file hasher */
 		if (flag_hash == 1 && input_path != NULL && input_hash_file != NULL)
-			/* input file hasher */
+		{
+			file_header(input_hash_file);
 			hasher(input_path, checksum, input_hash_file, 1, flag_debug);
+		}
 
+		/* debug */
 		if (flag_debug == 1)
 			printf("\ndebug> optichiver file_sorter() call\n");
 
@@ -305,7 +313,11 @@ int main(int argc, char **argv)
 		
 		/* output file hasher */
 		if (flag_hash == 1 && output_path != NULL)
+		{
+			file_header(output_path);
 			output_hasher(output_path, checksum, flag_debug);
+		}
+
 		/* Time counting end */
 		clock_gettime(CLOCK_REALTIME, &end);
 		time_total = (end.tv_sec - start.tv_sec) + 
