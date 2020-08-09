@@ -198,14 +198,15 @@ void hasher(char filepath[PATH_MAX + 1], char *checksum, char hashfile[PATH_MAX 
 		printf("debug> -----hash() end-----\n");
 }
 
+/* output hasher function */
 void output_hasher(char filepath[PATH_MAX + 1], char *checksum, int flag_debug)
 {
-	DIR *dir;
-	struct dirent *ent;
-	char	path_buff[PATH_MAX + 1],
-		output_path[PATH_MAX + 1];
+	DIR *dir;				/* directory pointer */
+	struct dirent *ent;			/* dirent obj */
+	char	path_buff[PATH_MAX + 1],	/* file path */
+		output_path[PATH_MAX + 1];	/* output file path */
 
-	dir = opendir(filepath);
+	dir = opendir(filepath);	/* opens file path */
 	if (!dir)
 		return;
 
@@ -222,10 +223,9 @@ void output_hasher(char filepath[PATH_MAX + 1], char *checksum, int flag_debug)
 			strcat(output_path, "/");
 			strcat(output_path, "hashes.txt");
 			
-			/* recursive call */
-			output_hasher(path_buff, checksum, flag_debug);
-
+			/* hash call */
 			hasher(path_buff, checksum, output_path, 0, flag_debug);
 		}
 	}
+	closedir(dir); /* close directory */
 }
