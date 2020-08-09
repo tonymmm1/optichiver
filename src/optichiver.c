@@ -56,16 +56,16 @@ void usage()
 int main(int argc, char **argv)
 {
 	/* Variable Declarations */
-	char			*checksum		= "md5",	/* Hash mode */ 		/* md5 default */
-	 			*checksum_input,			/* Checksum input */
-				*format			= "NONE",	/* Directory format method */	/* NONE default */
-	 			*format_input,				/* Format input */
-				input_hash_file[PATH_MAX + 1],		/* Input hash file */
-				input_path[PATH_MAX + 1],		/* Input path */
-				*label			= "disc",	/* Label */			/* disc default */
-				output_path[PATH_MAX + 1],		/* Output path */
-	 			*size_input;				/* Size input */
-	size_t			size			= 4.7E9;	/* Size */			/* DVD default */
+	char	*checksum		= "md5",	/* Hash mode */ 		/* md5 default */
+	 	*checksum_input,			/* Checksum input */
+		*format			= "NONE",	/* Directory format method */	/* NONE default */
+	 	*format_input,				/* Format input */
+		input_hash_file[PATH_MAX + 1],		/* Input hash file */
+		input_path[PATH_MAX + 1],		/* Input path */
+		*label			= "disc",	/* Label */			/* disc default */
+		output_path[PATH_MAX + 1],		/* Output path */
+	 	*size_input;				/* Size input */
+	size_t	size			= 4.7E9;	/* Size */			/* DVD default */
 
 	/* Flag variables */
 	static int	flag_custom = 0,	/* flag	custom */
@@ -100,8 +100,9 @@ int main(int argc, char **argv)
 			{"hashfile", required_argument, 0, 'g'}
 		}; 
 		int option_index = 0;
-		
-		opt = getopt_long(argc, argv, "hiv:o::aj::bc:defg:", long_options, &option_index);
+
+		/* store arguments */
+		opt = getopt_long(argc, argv, "hiv:o::aj::bc:defg:", long_options, &option_index); 
 		
 		/* Terminate after end of options */
 		if (opt == -1)
@@ -277,7 +278,7 @@ int main(int argc, char **argv)
 	if (!flag_help)
 	{
 		/* create output path */
-		if  (output_path != NULL)
+		if  (output_path[0] != '\0')
 			path_creator(output_path, flag_debug);
 
 		/* debug */
@@ -297,7 +298,7 @@ int main(int argc, char **argv)
 			printf("\ndebug> optichiver hasher() call\n");
 
 		/* input file hasher */
-		if (flag_hash == 1 && input_path != NULL && input_hash_file != NULL)
+		if (flag_hash == 1 && input_path[0] != '\0' && input_hash_file[0] != '\0')
 		{
 			file_header(input_hash_file);
 			hasher(input_path, checksum, input_hash_file, 1, flag_debug);
@@ -308,15 +309,12 @@ int main(int argc, char **argv)
 			printf("\ndebug> optichiver file_sorter() call\n");
 
 		/* file_sorter() */
-		if (input_path != NULL && output_path != NULL && format != NULL)
+		if (input_path[0] != '\0' && output_path[0] != '\0' && format[0] != '\0')
 			file_sorter(input_path, output_path, size, format, label, flag_debug);
 		
 		/* output file hasher */
-		if (flag_hash == 1 && output_path != NULL)
-		{
-			file_header(output_path);
+		if (flag_hash == 1 && output_path[0] != '\0')
 			output_hasher(output_path, checksum, flag_debug);
-		}
 
 		/* Time counting end */
 		clock_gettime(CLOCK_REALTIME, &end);

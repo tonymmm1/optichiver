@@ -23,7 +23,7 @@ void file_header(char filepath[PATH_MAX + 1])
 	fp = fopen(filepath, "w"); /* opens file in write mode */
 	if(!fp)
 	{
-		printf("\nERROR\n Failed to open file: %s\n", filepath);
+		printf("\nERROR: Failed to open file: %s\n", filepath);
 		exit(1);
 	}
 	

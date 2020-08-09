@@ -222,6 +222,7 @@ void output_hasher(char filepath[PATH_MAX + 1], char *checksum, int flag_debug)
 			strcpy(output_path, path_buff);
 			strcat(output_path, "/");
 			strcat(output_path, "hashes.txt");
+			file_header(output_path);
 			
 			/* hash call */
 			hasher(path_buff, checksum, output_path, 0, flag_debug);

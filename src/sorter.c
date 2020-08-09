@@ -13,7 +13,7 @@
 #include "optichiver.h"
 
 /* runs cp to copy file */
-void file_copy(char input_file[PATH_MAX + 1], char output_path[PATH_MAX + 1])
+void file_copy(char input_file_path[PATH_MAX + 1], char output_file_path[PATH_MAX + 1])
 {
 	FILE *fpcommand;	/* command file pointer	*/
 	char command[ARG_MAX];	/* command string */
@@ -21,9 +21,9 @@ void file_copy(char input_file[PATH_MAX + 1], char output_path[PATH_MAX + 1])
 	/* builds command string */
 	/* cp input_file output_file */
 	strcpy(command, cpcmd);
-	strcat(command, input_file);
+	strcat(command, input_file_path);
 	strcat(command, " ");
-	strcat(command, output_path);
+	strcat(command, output_file_path);
 
 	fpcommand = popen(command, "r"); /* runs command string in read mode */
 	if (fpcommand == NULL)
