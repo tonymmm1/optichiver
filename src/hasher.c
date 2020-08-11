@@ -1,5 +1,7 @@
 /* Hasher */
 
+#define PARALLEL 1
+
 /* Libraries */
 #include <dirent.h>
 #include <limits.h>
@@ -7,6 +9,9 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/types.h>
+#ifdef PARALLEL
+#include <omp.h> 
+#endif 
 #include <openssl/evp.h>
 
 #define BUFF_SIZE 4096
@@ -27,6 +32,10 @@ void hasher(char filepath[PATH_MAX + 1], char *checksum, char hashfile[PATH_MAX 
 	unsigned int md_len;				/* MD length */
 	EVP_MD_CTX *mdctx;				/* MD ctx */
 	unsigned char md_value[EVP_MAX_MD_SIZE];	/* MD value */
+	
+	#ifdef PARALLEL
+	#pragma omp parallel private(dir, ent, filename, path_buff, hash_fp, i, n, buff, md_len, mdctx, md_value) shared(filepath, checksum, hashfile, path_abs, flag_debug) 
+	#endif
 
 	/* debug */
 	if (flag_debug == 1)

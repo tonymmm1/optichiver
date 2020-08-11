@@ -1,7 +1,12 @@
 /* Sorter */
 
+#define PARALLEL 1
+
 /* Libraries */
 #include <dirent.h>
+#ifdef PARALLEL
+#include <omp.h>
+#endif
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -87,6 +92,10 @@ void file_sorter(char input_file_path[PATH_MAX + 1], char output_file_path[PATH_
 	char *check, *check_year, *check_month, *check_day;		/* check variables */
 	size_t file_size = 0;						/* file size */
 	char *file_date = "", *file_year, *file_month, *file_day;	/* file metadata */
+
+	#ifdef PARALLEL
+	#pragma omp parallel private(ent, path_buff, folder_size, folder, folder_path, folder_path_year, folder_path_month, folder_path_day, folder_path_NONE, folder_buffer, check_size, check, check_year, check_month, check_day, file_size, file_date, file_year, file_month, file_day) shared(input_file_path, output_file_path, size, format, label, flag_debug)
+	#endif
 
 	dir = opendir(input_file_path);        /* opens input file path */
         if (!dir)
