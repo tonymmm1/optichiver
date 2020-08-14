@@ -6,7 +6,6 @@ SOURCE_DIR = src
 TESTS_DIR = tests
 
 CFLAGS = -std=gnu89 -Wall -Wextra -fpic -I$(INCLUDE_DIR) 
-LDFLAGS:=$(shell dpkg-buildflags --get LDFLAGS)
 
 ifdef DEBUG
 	CFLAGS += -O0 -g
@@ -17,10 +16,11 @@ endif
 all: $(EXEC)
 
 $(EXEC): $(SOURCE_DIR)/$(SOURCES) $(HFILES) 
-	$(CC) $(CFLAGS) $(LDFLAGS) -o $(EXEC) $(SOURCE_DIR)/$(SOURCE) $(HFILES) -lcrypto
+	$(CC) $(CFLAGS) -o $(EXEC) $(SOURCE_DIR)/$(SOURCE) $(HFILES) -lcrypto
 
 test: $(TESTS_DIR)/test.c $(HFILES)
-	$(CC) $(CFLAGS) $(LDFLAGS) -o tests/test $(TESTS_DIR)/test.c $(HFILES) -lcrypto  
+	make $(EXEC)
+	$(CC) $(CFLAGS) -o tests/test $(TESTS_DIR)/test.c $(HFILES) -lcrypto  
 	./tests/test
 
 clean: 
