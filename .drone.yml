@@ -35,7 +35,7 @@ steps:
   - name: build
     image: centos:8
     commands: 
-      - yum update -y && yum install -y epel-release make gcc openssl-devel exiv2 jhead ImageMagick
+      - yum update -y && yum install -y epel-release && yum update -y && yum install -y make gcc openssl-devel exiv2 jhead ImageMagick
       - make test
 ---
 kind: pipeline
