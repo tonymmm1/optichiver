@@ -20,9 +20,7 @@ $(EXEC): $(SOURCE_DIR)/$(SOURCES) $(HFILES)
 	$(CC) $(CFLAGS) $(LDFLAGS) -o $(EXEC) $(SOURCE_DIR)/$(SOURCE) $(HFILES) -lcrypto
 
 test: $(TESTS_DIR)/test.c $(HFILES)
-	make $(EXEC)
 	$(CC) $(CFLAGS) $(LDFLAGS) -o tests/test $(TESTS_DIR)/test.c $(HFILES) -lcrypto  
-	cd tests
 	./tests/test
 
 clean: 
