@@ -8,9 +8,8 @@ steps:
   - name: build
     image: debian:latest
     commands: 
-      - apt-get update -y && apt-get install -y make gcc libssl-dev exiv2 
-      - make
-      - ./optichiver -h
+      - apt-get update -y && apt-get install -y make gcc libssl-dev exiv2 imagemagick jhead 
+      - make test
 ---
 kind: pipeline
 type: docker
@@ -23,9 +22,8 @@ steps:
     image: centos:7
     failure: ignore
     commands: 
-      - yum update -y && yum install -y make gcc openssl-devel exiv2 
-      - make
-      - ./optichiver -h
+      - yum update -y && yum install -y make gcc openssl-devel exiv2 ImageMagick jhead
+      - make test
 ---
 kind: pipeline
 type: docker
@@ -37,9 +35,8 @@ steps:
   - name: build
     image: centos:8
     commands: 
-      - yum update -y && yum install -y make gcc openssl-devel exiv2 
-      - make
-      - ./optichiver -h
+      - yum update -y && yum install -y make gcc openssl-devel exiv2 ImageMagick jhead
+      - make test
 ---
 kind: pipeline
 type: docker
@@ -51,9 +48,8 @@ steps:
   - name: build
     image: fedora:latest
     commands:
-      - dnf update -y && dnf install -y make gcc openssl-devel exiv2
-      - make
-      - ./optichiver -h
+      - dnf update -y && dnf install -y make gcc openssl-devel exiv2 ImageMagick jhead
+      - make test
 ---
 kind: pipeline
 type: docker
@@ -65,9 +61,8 @@ steps:
   - name: build
     image: ubuntu:18.04
     commands:
-      - apt-get update -y && apt-get install -y make gcc libssl-dev exiv2 
-      - make
-      - ./optichiver -h
+      - apt-get update -y && apt-get install -y make gcc libssl-dev exiv2 imagemagick jhead
+      - make test
 ---
 kind: pipeline
 type: docker
@@ -79,6 +74,5 @@ steps:
   - name: build
     image: ubuntu:20.04
     commands:
-      - apt-get update -y && apt-get install -y make gcc libssl-dev exiv2 
-      - make
-      - ./optichiver -h
+      - apt-get update -y && apt-get install -y make gcc libssl-dev exiv2 imagemagick jhead
+      - make test
