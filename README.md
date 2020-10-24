@@ -1,6 +1,6 @@
 [![Build Status](https://drone.magnatox.com/api/badges/tonymmm1/optichiver/status.svg?ref=refs/heads/c_optichiver)](https://drone.magnatox.com/tonymmm1/optichiver)
 
-# Release: 0.0.2
+# Release: 0.0.3
 ## C_Optichiver
 
 C program for splitting image files into separate directories according to specified disc size and hashes files.

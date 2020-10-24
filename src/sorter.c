@@ -41,7 +41,7 @@ char *file_datetime(char filepath[PATH_MAX + 1], int flag_debug)
 	static char datetime[1024];				 	/* stores date and year of program */
 	FILE *fpcommand;						/* command file pointer */
 	char command[ARG_MAX];						/* command string */
-	char *exifv2 = "exiv2 -g Exif.Image.DateTimeOriginal -Pv ";	/* exiv2 command string */
+	char *exifv2 = "exiv2 -g Exif.Image.DateTime -Pv ";		/* exiv2 command string */
 	strcpy(command, exifv2);					/* appends exifv2 command */
 	strcat(command, filepath);					/* appends filename to command */
 

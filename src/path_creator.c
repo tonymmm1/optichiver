@@ -4,6 +4,19 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
+/* Checks if file exists and returns 0 */
+int file_checker(char filepath[PATH_MAX + 1])
+{
+	FILE *fp;	/* file pointer */
+	
+	fp = fopen(filepath, "r");	/* opens path */
+	if (!fp)
+		return 1;
+	fclose(fp);
+
+	return 0;
+}
+
 /* Checks if path exits and returns 0 */
 int path_checker(char filepath[PATH_MAX + 1])
 {	

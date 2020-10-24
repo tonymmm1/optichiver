@@ -86,18 +86,18 @@ int main(int argc, char **argv)
 	{
 		static struct option long_options[] =
 		{
-			{"help", no_argument, 0,'h'},
-			{"verbose", no_argument, 0, 'v'},
-			{"input", required_argument, 0, 'i'},
-			{"output", required_argument, 0, 'o'},
-			{"skipcheck", no_argument, 0, 'a'},
-			{"size", required_argument, 0, 'b'},
-			{"custom", no_argument, 0, 'k'},
-			{"label", required_argument, 0, 'd'},
-			{"format", required_argument, 0, 'f'},
-			{"hash", no_argument, 0, 'j'},
-			{"checksum", required_argument, 0, 'e'},
-			{"hashfile", required_argument, 0, 'g'}
+			{"help",	no_argument,		0, 'h'},
+			{"verbose",	no_argument, 		0, 'v'},
+			{"input",	required_argument,	0, 'i'},
+			{"output",	required_argument,	0, 'o'},
+			{"skipcheck",	no_argument,		0, 'a'},
+			{"size",	required_argument,	0, 'b'},
+			{"custom",	no_argument, 		0, 'k'},
+			{"label",	required_argument, 	0, 'd'},
+			{"format",	required_argument, 	0, 'f'},
+			{"hash",	no_argument, 		0, 'j'},
+			{"checksum",	required_argument, 	0, 'e'},
+			{"hashfile",	required_argument, 	0, 'g'}
 		}; 
 		int option_index = 0;
 
@@ -150,22 +150,28 @@ int main(int argc, char **argv)
 			case 'b':
 				size_input = optarg;
 				
+				/* DVD */
 				if (strcmp(size_input, "DVD") == 0)
 					size = 4.7E9;
+				/* DVD-DL */
 				else if (strcmp(size_input, "DVD-DL") == 0)
 					size = 9.4E9;
+				/* BD */
 				else if (strcmp(size_input, "BD") == 0)
 					size = 25E9;
+				/* BD-DL */
 				else if (strcmp(size_input, "BD-DL") == 0)
 					size = 5E10;
+				/* BD-QL */
 				else if (strcmp(size_input, "BD-QL") == 0)
 					size = 1E11;
+				/* custom */
 				else if (flag_custom == 1)
 				{
 					/* check if input is integer */
 					if ((atoi(size_input) != 0))
 					{	
-						size = atoi(size_input);
+						size = atoi(size_input); /* store size char input as int */
 						if (flag_debug == 1)
 						{
 							printf("debug> optarg: %s\n", optarg);
@@ -203,10 +209,13 @@ int main(int argc, char **argv)
 			/* format */
 			case 'f':
 				format_input = optarg;
+				/* YMD */
 				if (strcmp(format_input, "YMD") == 0)
 					format = "YMD";
+				/* YM */
 				else if (strcmp(format_input, "YM") == 0)
 					format = "YM";
+				/* Y */
 				else if (strcmp(format_input, "Y") == 0)
 					format = "Y";
 				else
@@ -229,22 +238,31 @@ int main(int argc, char **argv)
 				checksum_input = optarg;
 				if (flag_hash == 1)
 				{
+					/* md5 */
 					if (strcmp(checksum_input, "md5") == 0)
 						checksum		= "md5";
+					/* sha1 */
 					else if (strcmp(checksum_input, "sha1") == 0)
 						checksum		= "sha1";
+					/* ripemd160 */
 					else if (strcmp(checksum_input, "ripemd160") == 0)
 						checksum		= "ripemd160";
+					/* blake2b512 */
 					else if (strcmp(checksum_input, "blake2b512") == 0)
 						checksum		= "blake2b512";
+					/* blake2s256 */
 					else if (strcmp(checksum_input, "blake2s256") == 0)
 						checksum 		= "blake2s256";
+					/* sha224 */
 					else if (strcmp(checksum_input, "sha224") == 0)
 						checksum		= "sha224";
+					/* sha256 */
 					else if (strcmp(checksum_input, "sha256") == 0)
 						checksum 		= "sha256";
+					/* sha384 */
 					else if (strcmp(checksum_input, "sha384") == 0)
 						checksum 		= "sha384";
+					/* sha512 */
 					else if (strcmp(checksum_input, "sha512") == 0)
 						checksum		= "sha512";
 					else

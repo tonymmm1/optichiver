@@ -13,6 +13,7 @@
 void file_header(char filepath[PATH_MAX + 1]);
 
 /* path_creator.c */
+int file_checker(char filepath[PATH_MAX + 1]);
 int path_checker(char filepath[PATH_MAX + 1]);
 void path_creator(char filepath[PATH_MAX + 1], int flag_debug);
 
