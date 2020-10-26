@@ -2,6 +2,7 @@
 
 /* Libraries */
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 /* Headers */
@@ -14,13 +15,15 @@ int execute_command(char *command)
 	fpcommand = popen(command, "r");
 	if (!fpcommand)
 		return 1;
-	pclose(fpcommand);
+
+	if (pclose(fpcommand) == -1)
+		return 1;
 	return 0;
 }
 
 int create_photos()
 {
-	char 	command_convert[ARG_MAX],
+	char	command_convert[ARG_MAX],
 		command_jhead[ARG_MAX];
 	char *filename = "tests/tmp/input/test.jpg";
 	char *convert = "convert -size 32x32 xc:white ";
@@ -45,13 +48,19 @@ int create_photos()
 
 int optichiver_exec()
 {
-	char optichiver_command[ARG_MAX];
+	char	optichiver_command[ARG_MAX],
+		chmod_command[ARG_MAX];
 
-	strcpy(optichiver_command, "./optichiver --input tests/tmp/input --output tests/tmp/output --format YMD --hash --checksum sha256 --hashfile tests/tmp/test.txt");
+	strcpy(optichiver_command, "./optichiver --input tests/tmp/input --output tests/tmp/output --format YMD --hash --checksum sha256 --hashfile tests/tmp/test.txt --verbose");
+	strcpy(chmod_command, "chmod +x optichiver");
+
+	/* chmod +x */
+	if (execute_command(chmod_command) == 1)
+		return 1;
+
 	/* optichiver */
 	if (execute_command(optichiver_command) == 1) 
 		return 1;
-
 	return 0;
 }
 

@@ -22,7 +22,7 @@ steps:
     image: centos:7
     failure: ignore
     commands: 
-      - yum update -y && yum install -y make gcc openssl-devel exiv2 ImageMagick jhead
+      - yum update -y && yum install -y make gcc openssl-devel exiv2 ImageMagick jhead 
       - make test
 ---
 kind: pipeline
@@ -35,7 +35,7 @@ steps:
   - name: build
     image: centos:8
     commands: 
-      - yum update -y && yum install -y epel-release && yum update -y && yum install -y make gcc openssl-devel exiv2 jhead ImageMagick
+      - yum update -y && yum install -y epel-release && yum update -y && yum install -y make gcc openssl-devel exiv2 jhead ImageMagick 
       - make test
 ---
 kind: pipeline
@@ -48,7 +48,7 @@ steps:
   - name: build
     image: fedora:latest
     commands:
-      - dnf update -y && dnf install -y make gcc openssl-devel exiv2 ImageMagick jhead
+      - dnf update -y && dnf install -y make gcc openssl-devel exiv2 ImageMagick jhead 
       - make test
 ---
 kind: pipeline
@@ -61,7 +61,7 @@ steps:
   - name: build
     image: ubuntu:18.04
     commands:
-      - apt-get update -y && apt-get install -y make gcc libssl-dev exiv2 imagemagick jhead
+      - apt-get update -y && apt-get install -y make gcc libssl-dev exiv2 imagemagick jhead 
       - make test
 ---
 kind: pipeline
@@ -74,5 +74,5 @@ steps:
   - name: build
     image: ubuntu:20.04
     commands:
-      - apt-get update -y && apt-get install -y make gcc libssl-dev exiv2 imagemagick jhead
+      - apt-get update -y && apt-get install -y make gcc libssl-dev exiv2 imagemagick jhead 
       - make test
