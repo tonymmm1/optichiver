@@ -21,7 +21,7 @@ $(EXEC): $(SOURCE_DIR)/$(SOURCES) $(HFILES)
 test: $(TESTS_DIR)/test.c $(HFILES)
 	make clean
 	make $(EXEC)
-	$(CC) $(CFLAGS) -o tests/test $(TESTS_DIR)/test.c $(HFILES) -lcrypto -fopenmp
+	$(CC) $(CFLAGS) -o tests/test $(TESTS_DIR)/test.c $(HFILES) -lcrypto
 	./tests/test
 ifdef DEBUG
 	tree tests
