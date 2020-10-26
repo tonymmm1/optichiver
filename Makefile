@@ -16,12 +16,16 @@ endif
 all: $(EXEC)
 
 $(EXEC): $(SOURCE_DIR)/$(SOURCES) $(HFILES) 
-	$(CC) $(CFLAGS) $(LDFLAGS) -o $(EXEC) $(SOURCE_DIR)/$(SOURCE) $(HFILES) -lcrypto -fopenmp
+	$(CC) $(CFLAGS) -o $(EXEC) $(SOURCE_DIR)/$(SOURCE) $(HFILES) -lcrypto -fopenmp
 
 test: $(TESTS_DIR)/test.c $(HFILES)
+	make clean
 	make $(EXEC)
-	$(CC) $(CFLAGS) -o tests/test $(TESTS_DIR)/test.c $(HFILES) -lcrypto  
+	$(CC) $(CFLAGS) -o tests/test $(TESTS_DIR)/test.c $(HFILES) -lcrypto -fopenmp
 	./tests/test
+ifdef DEBUG
+	tree tests
+endif
 
 clean: 
 	rm -rf $(EXEC) $(SOURCE_DIR)/*.o tests/*.o tests/test tests/tmp
