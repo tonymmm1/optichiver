@@ -14,7 +14,7 @@
 /* hasher function */
 void hasher(char filepath[PATH_MAX + 1], char *checksum, char hashfile[PATH_MAX + 1], int path_abs, int flag_debug)
 {
-	/* directory Variables */
+	/* directory variables */
 	DIR *dir;					/* directory pointer */
 	struct dirent *ent;				/* dirent object */
 	char *filename = "";				/* file name */
