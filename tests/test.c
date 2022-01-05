@@ -22,11 +22,12 @@ int execute_command(char *command)
 
 int create_photos()
 {
-	char	command_convert[ARG_MAX],
-		command_jhead[ARG_MAX];
-	char *filename = "tests/tmp/input/test.jpg";
-	char *convert = "convert -size 32x32 xc:white ";
-	char *jhead = "jhead -mkexif ";
+	char    command_convert[ARG_MAX]    = {},
+		    command_jhead[ARG_MAX]      = {},
+	        *filename                   = "tests/tmp/input/test.jpg",
+	        *convert                    = "convert -size 32x32 xc:white ",
+	        *jhead                      = "jhead -mkexif ";
+
 	/* build convert command */
 	strcpy(command_convert, convert);
 	strcat(command_convert, filename);
@@ -47,8 +48,8 @@ int create_photos()
 
 int optichiver_exec()
 {
-	char	optichiver_command[ARG_MAX],
-		chmod_command[ARG_MAX];
+	char    optichiver_command[ARG_MAX],
+		    chmod_command[ARG_MAX];
 
 	strcpy(optichiver_command, "./optichiver --input tests/tmp/input --output tests/tmp/output --format YMD --hash --checksum sha256 --hashfile tests/tmp/test.txt --verbose");
 	strcpy(chmod_command, "chmod +x optichiver");
@@ -66,13 +67,13 @@ int optichiver_exec()
 int main()
 {	
 	/* Unicode variables */
-	char 	*unicode_check_mark = "\xE2\x9C\x93",	/* check mark U+2713 */
-		*cross_mark = "X";		/* cross mark */
+	char    *unicode_check_mark = "\xE2\x9C\x93",	/* check mark U+2713 */
+	        *cross_mark = "X";		/* cross mark */
 	/* Checker variables */
-	int	check_photos,
-		check_optichiver_exists,
-		check_optichiver_exec,
-		failures = 0;	/* stores number of failures */
+	int	    check_photos = 0,
+		    check_optichiver_exists = 0,
+		    check_optichiver_exec = 0,
+		    failures = 0;	/* stores number of failures */
 
 	/* create_photos() */
 	check_photos = create_photos();
