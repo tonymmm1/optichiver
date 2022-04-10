@@ -10,7 +10,7 @@ CFLAGS = -std=gnu89 -Wall -Wextra -fpic -I$(INCLUDE_DIR)
 ifdef DEBUG
 	CFLAGS += -O0 -g
 else
-	CFLAGS += -O2 -DNDEBUG
+	CFLAGS += -O2
 endif
 
 all: $(EXEC)

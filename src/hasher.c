@@ -12,8 +12,7 @@
 #define BUFF_SIZE 4096
 
 /* hasher function */
-void hasher(char filepath[PATH_MAX + 1], char *checksum, char hashfile[PATH_MAX + 1], int path_abs, int flag_debug)
-{
+void hasher(char filepath[PATH_MAX + 1], char *checksum, char hashfile[PATH_MAX + 1], int path_abs, int flag_debug) {
 	/* directory variables */
 	DIR *dir;					/* directory pointer */
 	struct dirent *ent;				/* dirent object */
@@ -36,13 +35,10 @@ void hasher(char filepath[PATH_MAX + 1], char *checksum, char hashfile[PATH_MAX 
 	if (!dir)
 		return;
 	
-	while ((ent = readdir(dir)) != NULL)
-	{
-		if (strcmp(ent->d_name, ".") != 0 && strcmp(ent->d_name, "..") != 0)
-		{
+	while ((ent = readdir(dir)) != NULL) {
+		if (strcmp(ent->d_name, ".") != 0 && strcmp(ent->d_name, "..") != 0) {
 			/* debug */
-			if (flag_debug == 1)
-			{
+			if (flag_debug == 1) {
 				/* print arbitrary line of separation */
 				printf("\n-------------------------------------------------------------------------------------------------------------------------------------------------\n");
 				printf("%s\n", ent -> d_name);
@@ -65,19 +61,16 @@ void hasher(char filepath[PATH_MAX + 1], char *checksum, char hashfile[PATH_MAX 
 			if (flag_debug == 1)
 				printf("debug> hasher()\tentry: %s\n", ent -> d_name);
 			
-			if (ent->d_type == DT_REG)
-			{
+			if (ent->d_type == DT_REG) {
 				mdctx = EVP_MD_CTX_new();	/* Initialize new ctx */
 				hash_fp = fopen(path_buff, "rb"); /* opens file to hash */
-				if (hash_fp == NULL)
-				{
+				if (hash_fp == NULL) {
 					printf("\nERROR: failed to open file %s\n", filepath);
 					exit(1);
 				}
 
 				hashfile_fp = fopen(hashfile, "a+"); /* opens hashfile */
-				if (hashfile_fp == NULL)
-				{
+				if (hashfile_fp == NULL) {
 					printf("\nERROR: failed to open file %s\n", hashfile);
 					exit(1);
 				}
@@ -85,70 +78,60 @@ void hasher(char filepath[PATH_MAX + 1], char *checksum, char hashfile[PATH_MAX 
 				/* checksum select */	
 
 				/* md5 */
-				if (strcmp(checksum, "md5") == 0)
-				{
+				if (strcmp(checksum, "md5") == 0) {
 					const EVP_MD *EVP_md5();
 					EVP_DigestInit_ex(mdctx, EVP_md5(), NULL); /* Initializes digest type */
 				}
 
 				/* sha1 */
-				else if (strcmp(checksum, "sha1") == 0)
-				{
+				else if (strcmp(checksum, "sha1") == 0) {
 					const EVP_MD *EVP_sha1();
 					EVP_DigestInit_ex(mdctx, EVP_sha1(), NULL); /* Initializes digest type */      
 				}
 
 				/* ripemd160 */
-				else if (strcmp(checksum, "ripemd160") == 0)
-				{
+				else if (strcmp(checksum, "ripemd160") == 0) {
 					const EVP_MD *EVP_ripemd160();
 					EVP_DigestInit_ex(mdctx, EVP_ripemd160(), NULL); /* Initializes digest type */          
 				}
 
 				/* blake2b512 */
-				else if (strcmp(checksum, "blake2b512") == 0)
-				{
+				else if (strcmp(checksum, "blake2b512") == 0) {
 					const EVP_MD *EVP_blake2b512();
 					EVP_DigestInit_ex(mdctx, EVP_blake2b512(), NULL); /* Initializes digest type */        
 				}
 
 				/* blake2s256 */
-				else if (strcmp(checksum, "blake2s256") == 0)
-				{
+				else if (strcmp(checksum, "blake2s256") == 0) {
 					const EVP_MD *EVP_blake2s256();
 					EVP_DigestInit_ex(mdctx, EVP_blake2s256(), NULL); /* Initializes digest type */       
 				}
 
 				/* sha224 */
-				else if (strcmp(checksum, "sha224") == 0)
-				{
+				else if (strcmp(checksum, "sha224") == 0) {
 					const EVP_MD *EVP_sha224();
 					EVP_DigestInit_ex(mdctx, EVP_sha224(), NULL); /* Initializes digest type */ 
 				}
 
 				/* sha256 */
-				else if (strcmp(checksum, "sha256") == 0)
-				{
+				else if (strcmp(checksum, "sha256") == 0) {
 					const EVP_MD *EVP_sha256();
 					EVP_DigestInit_ex(mdctx, EVP_sha256(), NULL); /* Initializes digest type */ 
 				}
 
 				/* sha384 */
-				else if (strcmp(checksum, "sha384") == 0)
-				{
+				else if (strcmp(checksum, "sha384") == 0) {
 					const EVP_MD *EVP_sha384();
 					EVP_DigestInit_ex(mdctx, EVP_sha384(), NULL); /* Initializes digest type */ 
 				}
 
 				/* sha512 */
-				else if (strcmp(checksum, "sha512") == 0)
-				{
+				else if (strcmp(checksum, "sha512") == 0) {
 					const EVP_MD *EVP_sha512();
 					EVP_DigestInit_ex(mdctx, EVP_sha512(), NULL); /* Initializes digest type */ 
 				}
 
-				else
-				{
+				else {
 					printf("\nERROR: checksum input is invalid %s\n", checksum); 		
 					exit(1);                                        	
 				}
@@ -160,10 +143,9 @@ void hasher(char filepath[PATH_MAX + 1], char *checksum, char hashfile[PATH_MAX 
 
 				EVP_MD_CTX_free(mdctx); /* Free MD ctx */
 
-				for (i = 0; i < md_len; i++)
-				{
+				for (i = 0; i < md_len; i++) {
 					fprintf(hashfile_fp, "%02x",md_value[i]); /* appends hash to file */
-					
+
 					/* debug */
 					if (flag_debug == 1)
 						printf("%02x", md_value[i]); /* prints hash */
@@ -199,21 +181,18 @@ void hasher(char filepath[PATH_MAX + 1], char *checksum, char hashfile[PATH_MAX 
 }
 
 /* output hasher function */
-void output_hasher(char filepath[PATH_MAX + 1], char *checksum, int flag_debug)
-{
-	DIR *dir;				/* directory pointer */
-	struct dirent *ent;			/* dirent obj */
+void output_hasher(char filepath[PATH_MAX + 1], char *checksum, int flag_debug) {
+	DIR *dir;	/* directory pointer */
+	struct dirent *ent;	/* dirent obj */
 	char	path_buff[PATH_MAX + 1],	/* file path */
-		output_path[PATH_MAX + 1];	/* output file path */
+			output_path[PATH_MAX + 1];	/* output file path */
 
 	dir = opendir(filepath);	/* opens file path */
 	if (!dir)
 		return;
 
-	while ((ent = readdir(dir)) != NULL)
-	{
-		if(ent->d_type == DT_DIR && strcmp(ent->d_name, ".") != 0  && strcmp(ent->d_name, "..") != 0)
-		{
+	while ((ent = readdir(dir)) != NULL) {
+		if(ent->d_type == DT_DIR && strcmp(ent->d_name, ".") != 0  && strcmp(ent->d_name, "..") != 0) {
 			/* builds path string */
 			strcpy(path_buff, filepath);
 			strcat(path_buff, "/");
@@ -223,7 +202,7 @@ void output_hasher(char filepath[PATH_MAX + 1], char *checksum, int flag_debug)
 			strcat(output_path, "/");
 			strcat(output_path, "hashes.txt");
 			file_header(output_path);
-			
+
 			/* hash call */
 			hasher(path_buff, checksum, output_path, 0, flag_debug);
 		}

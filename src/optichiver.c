@@ -12,10 +12,9 @@
 #include "optichiver.h"
 
 /* Cli argument usage */
-void usage()
-{
+void usage() {
     printf(
-    "Optichiver: Script for backing up to optical discs"
+	"Optichiver: Script for backing up to optical discs"
     "\nUsage: optichiver [options] ..."
     "\n\t-h,--help\t\tShow this help message"
     "\n\t--input PATH\t\tInput path"
@@ -53,19 +52,18 @@ void usage()
 
 /* main function */
 /* handles function calls and cli input */
-int main(int argc, char **argv)
-{
+int main(int argc, char **argv) {
     /* Variable Declarations */
-    char    *checksum = "md5",              /* Hash mode */ /* md5 default */
-            *checksum_input,                /* Checksum input */
-            *format = "NONE",               /* Directory format method */   /* NONE default */
-            *format_input,                  /* Format input */
-            input_hash_file[PATH_MAX + 1],  /* Input hash file */
-            input_path[PATH_MAX + 1],       /* Input path */
-            *label = "disc",                /* Label */ /* disc default */
-            output_path[PATH_MAX + 1],      /* Output path */
-            *size_input;                    /* Size input */
-    size_t  size = 4.7E9;                   /* Size */  /* DVD default */
+    char    *checksum = "md5",				/* Hash mode */ /* md5 default */
+            *checksum_input,				/* Checksum input */
+            *format = "NONE",				/* Directory format method */	/* NONE default */
+            *format_input,					/* Format input */
+            input_hash_file[PATH_MAX + 1],	/* Input hash file */
+            input_path[PATH_MAX + 1],		/* Input path */
+            *label = "disc",				/* Label */	/* disc default */
+            output_path[PATH_MAX + 1],		/* Output path */
+            *size_input;					/* Size input */
+    size_t  size = 4.7E9;					/* Size */	/* DVD default */
 
     /* Flag variables */
     static int  flag_custom = 0,        /* flag custom */
@@ -82,10 +80,8 @@ int main(int argc, char **argv)
     /* Cli arguments */
     int opt;    /* stores argument */
 
-    while (1)
-    {
-        static struct option long_options[] =
-        {
+    while (1) {
+        static struct option long_options[] = {
             {"help",        no_argument,        0, 'h'},
             {"verbose",     no_argument,        0, 'v'},
             {"input",       required_argument,  0, 'i'},
@@ -106,8 +102,7 @@ int main(int argc, char **argv)
         if (opt == -1)  /* Terminate after end of options */
             break;
         
-        switch (opt)
-        {
+        switch (opt) {
             case 'h':   /* help */
                 flag_help = 1;
                 usage();
@@ -139,33 +134,28 @@ int main(int argc, char **argv)
                     printf("debug> skipcheck: %i\n", flag_skipcheck);
                 break;
 
-            case 'b':   /* size */
+            case 'b':	/* size */
                 size_input = optarg;
-                
-                if (strcmp(size_input, "DVD") == 0)         /* DVD */
+                if (strcmp(size_input, "DVD") == 0)			/* DVD */
                     size = 4.7E9;
-                else if (strcmp(size_input, "DVD-DL") == 0) /* DVD-DL */
+                else if (strcmp(size_input, "DVD-DL") == 0)	/* DVD-DL */
                     size = 9.4E9;
-                else if (strcmp(size_input, "BD") == 0)     /* BD */
+                else if (strcmp(size_input, "BD") == 0)		/* BD */
                     size = 25E9;
-                else if (strcmp(size_input, "BD-DL") == 0)  /* BD-DL */
+                else if (strcmp(size_input, "BD-DL") == 0)	/* BD-DL */
                     size = 5E10;
-                else if (strcmp(size_input, "BD-QL") == 0)  /* BD-QL */
+                else if (strcmp(size_input, "BD-QL") == 0)	/* BD-QL */
                     size = 1E11;
-                else if (flag_custom == 1)                  /* custom */
-                {
-                    if ((atoi(size_input) != 0))    /* check if input is integer */
-                    {   
-                        size = atoi(size_input);    /* store size char input as int */
-                        if (flag_debug == 1)
-                        {
+                else if (flag_custom == 1) {		/* custom */
+                    if ((atoi(size_input) != 0)) {	/* check if input is integer */
+						size = atoi(size_input);	/* store size char input as int */
+                        if (flag_debug == 1) {
                             printf("debug> optarg: %s\n", optarg);
                             printf("debug> size_input: %s\n", size_input);
                             printf("debug> size: %lu Bytes\n", size);
                         }
                     }
-                    else
-                    {
+                    else {
                         printf("\nERROR: disc size is invalid\n");
                         exit(1);
                     }
@@ -189,13 +179,13 @@ int main(int argc, char **argv)
                     printf("debug> label: %s\n", label);
                 break;
 
-            case 'f':   /* format */
+            case 'f':	/* format */
                 format_input = optarg;
-                if (strcmp(format_input, "YMD") == 0)       /* YMD */
+                if (strcmp(format_input, "YMD") == 0)		/* YMD */
                     format = "YMD";
-                else if (strcmp(format_input, "YM") == 0)   /* YM */
+                else if (strcmp(format_input, "YM") == 0)	/* YM */
                     format = "YM";
-                else if (strcmp(format_input, "Y") == 0)    /* Y */
+                else if (strcmp(format_input, "Y") == 0)	/* Y */
                     format = "Y";
                 else
                     format = "NONE";
@@ -204,37 +194,35 @@ int main(int argc, char **argv)
                     printf("debug> format: %s\n", format);
                 break;  
 
-            case 'j':   /* hash */
+            case 'j':	/* hash */
                 flag_hash = 1;
                 /* debug */
                 if (flag_debug == 1)
                     printf("debug> hash: %i\n", flag_hash);
                 break;
 
-            case 'e':   /* checksum */
+            case 'e':	/* checksum */
                 checksum_input = optarg;
-                if (flag_hash == 1)
-                {
-                    if (strcmp(checksum_input, "md5") == 0)             /* md5 */
+                if (flag_hash == 1) {
+                    if (strcmp(checksum_input, "md5") == 0)				/* md5 */
                         checksum = "md5";
-                    else if (strcmp(checksum_input, "sha1") == 0)       /* sha1 */
+                    else if (strcmp(checksum_input, "sha1") == 0)		/* sha1 */
                         checksum = "sha1";
-                    else if (strcmp(checksum_input, "ripemd160") == 0)  /* ripemd160 */
+                    else if (strcmp(checksum_input, "ripemd160") == 0)	/* ripemd160 */
                         checksum = "ripemd160";
-                    else if (strcmp(checksum_input, "blake2b512") == 0) /* blake2b512 */
+                    else if (strcmp(checksum_input, "blake2b512") == 0)	/* blake2b512 */
                         checksum = "blake2b512";
-                    else if (strcmp(checksum_input, "blake2s256") == 0) /* blake2s256 */
+                    else if (strcmp(checksum_input, "blake2s256") == 0)	/* blake2s256 */
                         checksum = "blake2s256";
-                    else if (strcmp(checksum_input, "sha224") == 0)     /* sha224 */
+                    else if (strcmp(checksum_input, "sha224") == 0)		/* sha224 */
                         checksum = "sha224";
-                    else if (strcmp(checksum_input, "sha256") == 0)     /* sha256 */
+                    else if (strcmp(checksum_input, "sha256") == 0)		/* sha256 */
                         checksum = "sha256";
-                    else if (strcmp(checksum_input, "sha384") == 0)     /* sha384 */
+                    else if (strcmp(checksum_input, "sha384") == 0)		/* sha384 */
                         checksum = "sha384";
-                    else if (strcmp(checksum_input, "sha512") == 0)     /* sha512 */
+                    else if (strcmp(checksum_input, "sha512") == 0)		/* sha512 */
                         checksum = "sha512";
-                    else
-                    {
+                    else {
                         printf("\nERROR: checksum is invalid\n");
                         exit(1);
                     }
@@ -245,7 +233,7 @@ int main(int argc, char **argv)
                 }
                 break;
 
-            case 'g':   /* hashfile */
+            case 'g':	/* hashfile */
                 strcpy(input_hash_file, optarg);
                 /* debug */
                 if (flag_debug == 1)
@@ -260,18 +248,16 @@ int main(int argc, char **argv)
         }
     }
 
-    if (!flag_help)
-    {
-        if  (output_path[0] != '\0')    /* create output path */
+    if (!flag_help) {
+        if  (output_path[0] != '\0')	/* create output path */
             path_creator(output_path, flag_debug);
 
         /* debug */
         if (flag_debug == 1)
             printf("\ndebug> optichiver freespace_checker() call\n");
 
-        if (flag_skipcheck == 0)    /* freespace checker */
-            if (freespace_checker(input_path, output_path, flag_debug) != 0)
-            {
+        if (flag_skipcheck == 0)	/* freespace checker */
+            if (freespace_checker(input_path, output_path, flag_debug) != 0) {
                 printf("\nERROR: not enough freespace in output path: %s\n", output_path);
                 exit(1);
             }
@@ -280,8 +266,7 @@ int main(int argc, char **argv)
         if (flag_debug == 1)
             printf("\ndebug> optichiver hasher() call\n");
 
-        if (flag_hash == 1 && input_path[0] != '\0' && input_hash_file[0] != '\0')  /* input file hasher */
-        {
+        if (flag_hash == 1 && input_path[0] != '\0' && input_hash_file[0] != '\0') {	/* input file hasher */
             file_header(input_hash_file);
             hasher(input_path, checksum, input_hash_file, 1, flag_debug);
         }
@@ -290,7 +275,7 @@ int main(int argc, char **argv)
         if (flag_debug == 1)
             printf("\ndebug> optichiver file_sorter() call\n");
 
-        if (input_path[0] != '\0' && output_path[0] != '\0' && format[0] != '\0')   /* file_sorter() */
+        if (input_path[0] != '\0' && output_path[0] != '\0' && format[0] != '\0')	/* file_sorter() */
             file_sorter(input_path, output_path, size, format, label, flag_debug);
         
         if (flag_hash == 1 && output_path[0] != '\0')   /* output file hasher */
@@ -302,4 +287,4 @@ int main(int argc, char **argv)
         printf("\nOptichiver complete in %.3f seconds\n", time_total);
     }   
     return 0;
-}   
+} 

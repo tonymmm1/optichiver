@@ -13,16 +13,14 @@
 */
 
 /* writes file header */
-void file_header(char filepath[PATH_MAX + 1])
-{
+void file_header(char filepath[PATH_MAX + 1]) {
 	FILE *fp;		/* file pointer */
 	time_t t;		/* time_t obj */
 	char	datetime[100],	/* datetime */
 		hostname[150];	/* hostname */
 
 	fp = fopen(filepath, "w"); /* opens file in write mode */
-	if(!fp)
-	{
+	if(!fp) {
 		printf("\nERROR: Failed to open file: %s\n", filepath);
 		exit(1);
 	}

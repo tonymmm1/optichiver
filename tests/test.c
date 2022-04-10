@@ -8,8 +8,7 @@
 #include "../src/optichiver.h"
 
 /* executes command */
-int execute_command(char *command)
-{
+int execute_command(char *command) {
 	FILE *fpcommand;
 	fpcommand = popen(command, "r");
 	if (!fpcommand)
@@ -20,10 +19,9 @@ int execute_command(char *command)
 	return 0;
 }
 
-int create_photos()
-{
-	char	command_convert[ARG_MAX],
-		command_jhead[ARG_MAX];
+int create_photos() {
+	char command_convert[ARG_MAX], 
+		 command_jhead[ARG_MAX];
 	char *filename = "tests/tmp/input/test.jpg";
 	char *convert = "convert -size 32x32 xc:white ";
 	char *jhead = "jhead -mkexif ";
@@ -45,9 +43,8 @@ int create_photos()
 	return 0;
 }
 
-int optichiver_exec()
-{
-	char	optichiver_command[ARG_MAX],
+int optichiver_exec() {
+	char optichiver_command[ARG_MAX],
 		chmod_command[ARG_MAX];
 
 	strcpy(optichiver_command, "./optichiver --input tests/tmp/input --output tests/tmp/output --format YMD --hash --checksum sha256 --hashfile tests/tmp/test.txt --verbose");
@@ -63,10 +60,9 @@ int optichiver_exec()
 	return 0;
 }
 
-int main()
-{	
+int main() {	
 	/* Unicode variables */
-	char 	*unicode_check_mark = "\xE2\x9C\x93",	/* check mark U+2713 */
+	char	*unicode_check_mark = "\xE2\x9C\x93",	/* check mark U+2713 */
 		*cross_mark = "X";		/* cross mark */
 	/* Checker variables */
 	int	check_photos,
@@ -78,8 +74,7 @@ int main()
 	check_photos = create_photos();
 	if (check_photos == 0)
 		printf("create photos:\t\t[%s]\n", unicode_check_mark);
-	else if (check_photos == 1)
-	{
+	else if (check_photos == 1) {
 		printf("create photos:\t\t[%s]\n", cross_mark);
 		printf("ERROR: failed to create photos\n");
 		failures+=1;
@@ -89,8 +84,7 @@ int main()
 	check_optichiver_exists = file_checker("optichiver");
 	if (check_optichiver_exists == 0)
 		printf("optichiver exists:\t[%s]\n", unicode_check_mark);
-	else if (check_optichiver_exists == 1)
-	{
+	else if (check_optichiver_exists == 1) {
 		printf("optichiver exists:\t[%s]\n", cross_mark);
 		failures+=1;
 	}
@@ -99,16 +93,14 @@ int main()
 	check_optichiver_exec = optichiver_exec();
 	if (check_optichiver_exec == 0)
 		printf("optichiver exec:\t[%s]\n", unicode_check_mark);
-	else if (check_optichiver_exec == 1)
-	{
+	else if (check_optichiver_exec == 1) {
 		printf("optichiver exec:\t[%s]\n", cross_mark);
 		failures+=1;
 	}
 
 	if (failures == 0)
 		return 0;
-	else
-	{
+	else {
 		printf("Failures:\t\t%d\n", failures);
 		return 1;
 	}
