@@ -65,10 +65,10 @@ int main() {
 	char	*unicode_check_mark = "\xE2\x9C\x93",	/* check mark U+2713 */
 		*cross_mark = "X";		/* cross mark */
 	/* Checker variables */
-	int	check_photos,
-		check_optichiver_exists,
-		check_optichiver_exec,
-		failures = 0;	/* stores number of failures */
+	int	    check_photos = 0,
+		    check_optichiver_exists = 0,
+		    check_optichiver_exec = 0,
+		    failures = 0;	/* stores number of failures */
 
 	/* create_photos() */
 	check_photos = create_photos();
