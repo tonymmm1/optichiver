@@ -5,7 +5,7 @@
 #include <unistd.h>
 
 /* Checks if file exists and returns 0 */
-int file_checker(char filepath[PATH_MAX + 1]) {
+int file_checker(char filepath[PATH_MAX]) {
 	FILE *fp;	/* file pointer */
 	
 	fp = fopen(filepath, "r");	/* opens path */
@@ -17,7 +17,7 @@ int file_checker(char filepath[PATH_MAX + 1]) {
 }
 
 /* Checks if path exits and returns 0 */
-int path_checker(char filepath[PATH_MAX + 1]) {
+int path_checker(char filepath[PATH_MAX]) {
 	DIR *dp;	/* directory pointer */
 
 	dp = opendir(filepath); /* opens path */
@@ -31,7 +31,7 @@ int path_checker(char filepath[PATH_MAX + 1]) {
 }
 
 /* runs path_checker() then runs mkdir() */
-void path_creator(char filepath[PATH_MAX + 1], int flag_debug) {
+void path_creator(char filepath[PATH_MAX], int flag_debug) {
 	int check;
 	
 	if (path_checker(filepath) == 1) {

@@ -3,7 +3,7 @@
 #include <string.h>
 
 /* runs cp to copy file */
-void file_copy(char input_file_path[PATH_MAX + 1], char output_file_path[PATH_MAX + 1]) {
+void file_copy(char input_file_path[PATH_MAX], char output_file_path[PATH_MAX]) {
 	FILE *fpcommand;	/* command file pointer	*/
 	char command[ARG_MAX];	/* command string */
 	char *cpcmd = "cp ";

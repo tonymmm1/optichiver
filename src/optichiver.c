@@ -58,10 +58,10 @@ int main(int argc, char **argv) {
             *checksum_input,				/* Checksum input */
             *format = "NONE",				/* Directory format method */	/* NONE default */
             *format_input,					/* Format input */
-            input_hash_file[PATH_MAX + 1],	/* Input hash file */
-            input_path[PATH_MAX + 1],		/* Input path */
+            input_hash_file[PATH_MAX],	/* Input hash file */
+            input_path[PATH_MAX],		/* Input path */
             *label = "disc",				/* Label */	/* disc default */
-            output_path[PATH_MAX + 1],		/* Output path */
+            output_path[PATH_MAX],		/* Output path */
             *size_input;					/* Size input */
     size_t  size = 4.7E9;					/* Size */	/* DVD default */
 

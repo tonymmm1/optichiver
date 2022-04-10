@@ -13,7 +13,7 @@
 */
 
 /* writes file header */
-void file_header(char filepath[PATH_MAX + 1]) {
+void file_header(char filepath[PATH_MAX]) {
 	FILE *fp;		/* file pointer */
 	time_t t;		/* time_t obj */
 	char	datetime[100],	/* datetime */

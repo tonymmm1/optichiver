@@ -12,12 +12,12 @@
 #define BUFF_SIZE 4096
 
 /* hasher function */
-void hasher(char filepath[PATH_MAX + 1], char *checksum, char hashfile[PATH_MAX + 1], int path_abs, int flag_debug) {
+void hasher(char filepath[PATH_MAX], char *checksum, char hashfile[PATH_MAX], int path_abs, int flag_debug) {
 	/* directory variables */
 	DIR *dir;					/* directory pointer */
 	struct dirent *ent;				/* dirent object */
 	char *filename = "";				/* file name */
-	char path_buff[PATH_MAX + 1];			/* file path */
+	char path_buff[PATH_MAX];			/* file path */
 
 	/* hash variables */
 	FILE *hash_fp, *hashfile_fp;			/* file pointer */
@@ -181,11 +181,11 @@ void hasher(char filepath[PATH_MAX + 1], char *checksum, char hashfile[PATH_MAX 
 }
 
 /* output hasher function */
-void output_hasher(char filepath[PATH_MAX + 1], char *checksum, int flag_debug) {
+void output_hasher(char filepath[PATH_MAX], char *checksum, int flag_debug) {
 	DIR *dir;	/* directory pointer */
 	struct dirent *ent;	/* dirent obj */
-	char	path_buff[PATH_MAX + 1],	/* file path */
-			output_path[PATH_MAX + 1];	/* output file path */
+	char	path_buff[PATH_MAX],	/* file path */
+			output_path[PATH_MAX];	/* output file path */
 
 	dir = opendir(filepath);	/* opens file path */
 	if (!dir)
