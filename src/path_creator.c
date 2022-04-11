@@ -21,9 +21,9 @@ int path_checker(char filepath[PATH_MAX]) {
 	DIR *dp;	/* directory pointer */
 
 	dp = opendir(filepath); /* opens path */
-        if (dp)
+	if (dp)
 	{
-			closedir(dp); /* closes path */
+		closedir(dp); /* closes path */
 		return 0;
 	}
 	else
