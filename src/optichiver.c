@@ -80,25 +80,22 @@ int main(int argc, char **argv) {
 	/* Cli arguments */
 	int opt;	/* stores argument */
 
-	while (1) {
-		static struct option long_options[] = {
-			{"help",		no_argument,		0, 'h'},
-			{"verbose",		no_argument,		0, 'v'},
-			{"input",		required_argument,	0, 'i'},
-			{"output",		required_argument,	0, 'o'},
-			{"skipcheck",	no_argument,		0, 'a'},
-			{"size",		required_argument,	0, 'b'},
-			{"custom",		no_argument,		0, 'k'},
-			{"label",		required_argument,	0, 'd'},
-			{"format",		required_argument,	0, 'f'},
-			{"hash",		no_argument,		0, 'j'},
-			{"checksum",	required_argument,	0, 'e'},
-			{"hashfile",	required_argument,	0, 'g'}
-		}; 
-		int option_index = 0;
+	static struct option long_options[] = {
+		{"help",		no_argument,		0,	'h'},
+		{"verbose",		no_argument,		0,	'v'},
+		{"input",		required_argument,  0,	'i'},
+		{"output",		required_argument,  0,	'o'},
+		{"skipcheck",	no_argument,		0,	'a'},
+		{"size",		required_argument,  0,	'b'},
+		{"custom",		no_argument,		0,	'k'},
+		{"label",		required_argument,	0,	'd'},
+		{"format",		required_argument,	0,	'f'},
+		{"hash",		no_argument,		0,	'j'},
+		{"checksum",	required_argument,	0,	'e'},
+		{"hashfile",	required_argument,	0,	'g'}
+	};
 
-		opt = getopt_long(argc, argv, "hiv:o::aj::bc:defg:", long_options, &option_index);	/* store arguments */
-		
+	while ((opt = getopt_long(argc, argv, "hiv:o::aj::bc:defg:", long_options, NULL)) != -1) {	/* store arguments */
 		if (opt == -1)	/* Terminate after end of options */
 			break;
 		
@@ -241,14 +238,12 @@ int main(int argc, char **argv) {
 				break;
 
 			case '?': 
-				break;
-
-			default:
-				usage();
+				printf("Try 'optichiver --help' for more information.\n");
+				exit(1);
 		}
 	}
 
-	if (!flag_help) {
+	if (!flag_help && argc > 1) {
 		if	(output_path[0] != '\0')	/* create output path */
 			path_creator(output_path, flag_debug);
 
@@ -286,5 +281,9 @@ int main(int argc, char **argv) {
 			(end.tv_nsec - start.tv_nsec) / 1E9;
 		printf("\nOptichiver complete in %.3f seconds\n", time_total);
 	}	
+	else {
+		usage();
+	}
+
 	return 0;
 } 
