@@ -25,6 +25,7 @@ int create_photos() {
 	char *filename = "tests/tmp/input/test.jpg";
 	char *convert = "convert -size 32x32 xc:white ";
 	char *jhead = "jhead -mkexif ";
+	char buf[PATH_MAX] = {0} ; //buffer
 	/* build convert command */
 	strcpy(command_convert, convert);
 	strcat(command_convert, filename);
@@ -32,8 +33,14 @@ int create_photos() {
 	strcpy(command_jhead, jhead);
 	strcat(command_jhead, filename);
 
-	path_creator("tests/tmp", 0);
-	path_creator("tests/tmp/input", 0);
+	memset(buf, 0, sizeof(buf));
+	strncpy(buf, "tests/tmp", sizeof(buf));
+	path_creator(buf, 0);
+
+
+	memset(buf, 0, sizeof(buf));
+	strncpy(buf, "tests/tmp/input", sizeof(buf));
+	path_creator(buf, 0);
 
 	if (execute_command(command_convert) == 1)
 		return 1;
@@ -63,7 +70,8 @@ int optichiver_exec() {
 int main() {	
 	/* Unicode variables */
 	char	*unicode_check_mark = "\xE2\x9C\x93",	/* check mark U+2713 */
-		*cross_mark = "X";		/* cross mark */
+		*cross_mark = "X",		/* cross mark */
+		buf[PATH_MAX] = {0}; //buffer
 	/* Checker variables */
 	int	    check_photos = 0,
 		    check_optichiver_exists = 0,
@@ -81,7 +89,11 @@ int main() {
 	}
 
 	/* optichiver_exists() */
-	check_optichiver_exists = file_checker("optichiver");
+
+	memset(buf, 0, sizeof(buf));
+	strncpy(buf, "optichiver", sizeof(buf));
+	check_optichiver_exists = file_checker(buf);
+
 	if (check_optichiver_exists == 0)
 		printf("optichiver exists:\t[%s]\n", unicode_check_mark);
 	else if (check_optichiver_exists == 1) {
