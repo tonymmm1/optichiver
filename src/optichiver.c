@@ -54,16 +54,16 @@ void usage() {
 /* handles function calls and cli input */
 int main(int argc, char **argv) {
 	/* Variable Declarations */
-	char	*checksum = "md5",				/* Hash mode */ /* md5 default */
-			*checksum_input,				/* Checksum input */
-			*format = "NONE",				/* Directory format method */	/* NONE default */
-			*format_input,					/* Format input */
-			input_hash_file[PATH_MAX],	/* Input hash file */
-			input_path[PATH_MAX],		/* Input path */
-			*label = "disc",				/* Label */	/* disc default */
-			output_path[PATH_MAX],		/* Output path */
-			*size_input;					/* Size input */
-	size_t	size = 4.7E9;					/* Size */	/* DVD default */
+	char	*checksum = "md5",					/* Hash mode */ /* md5 default */
+			*checksum_input,					/* Checksum input */
+			*format = "NONE",					/* Directory format method */	/* NONE default */
+			*format_input,						/* Format input */
+			input_hash_file[PATH_MAX] = {0},	/* Input hash file */
+			input_path[PATH_MAX] = {0},			/* Input path */
+			*label = "disc",					/* Label */	/* disc default */
+			output_path[PATH_MAX] = {0},		/* Output path */
+			*size_input;						/* Size input */
+	size_t	size = 4.7E9;						/* Size */	/* DVD default */
 
 	/* Flag variables */
 	static int	flag_custom = 0,		/* flag custom */
