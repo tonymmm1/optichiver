@@ -7,6 +7,8 @@
 /* Headers */
 #include "../src/optichiver.h"
 
+int flag_debug = 1;
+
 /* executes command */
 int execute_command(char *command) {
 	FILE *fpcommand;
@@ -35,12 +37,12 @@ int create_photos() {
 
 	memset(buf, 0, sizeof(buf));
 	strncpy(buf, "tests/tmp", sizeof(buf));
-	path_creator(buf, 0);
+	path_creator(buf);
 
 
 	memset(buf, 0, sizeof(buf));
 	strncpy(buf, "tests/tmp/input", sizeof(buf));
-	path_creator(buf, 0);
+	path_creator(buf);
 
 	if (execute_command(command_convert) == 1)
 		return 1;
@@ -69,14 +71,14 @@ int optichiver_exec() {
 
 int main() {	
 	/* Unicode variables */
-	char	*unicode_check_mark = "\xE2\x9C\x93",	/* check mark U+2713 */
+	char *unicode_check_mark = "\xE2\x9C\x93",	/* check mark U+2713 */
 		*cross_mark = "X",		/* cross mark */
 		buf[PATH_MAX] = {0}; //buffer
 	/* Checker variables */
-	int	    check_photos = 0,
-		    check_optichiver_exists = 0,
-		    check_optichiver_exec = 0,
-		    failures = 0;	/* stores number of failures */
+	int	check_photos = 0,
+		check_optichiver_exists = 0,
+		check_optichiver_exec = 0,
+		failures = 0;	/* stores number of failures */
 
 	/* create_photos() */
 	check_photos = create_photos();

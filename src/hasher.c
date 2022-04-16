@@ -12,7 +12,7 @@
 #define BUFF_SIZE 4096
 
 /* hasher function */
-void hasher(char filepath[PATH_MAX], char *checksum, char hashfile[PATH_MAX], int path_abs, int flag_debug) {
+void hasher(char filepath[PATH_MAX], char *checksum, char hashfile[PATH_MAX], int path_abs) {
 	/* directory variables */
 	DIR *dir;					/* directory pointer */
 	struct dirent *ent;				/* dirent object */
@@ -55,7 +55,7 @@ void hasher(char filepath[PATH_MAX], char *checksum, char hashfile[PATH_MAX], in
 				printf("\ndebug> hasher()\tfull path: %s\n", path_buff);
 
 			/* recursive call */
-			hasher(path_buff, checksum, hashfile, path_abs, flag_debug);
+			hasher(path_buff, checksum, hashfile, path_abs);
 			
 			/* debug */
 			if (flag_debug == 1)
@@ -164,8 +164,8 @@ void hasher(char filepath[PATH_MAX], char *checksum, char hashfile[PATH_MAX], in
 					fputs(filename, hashfile_fp);	
 				fputs("\n", hashfile_fp);
 
-				fclose(hash_fp);		/* closes file */
-				fclose(hashfile_fp);		/* closes file */
+				fclose(hash_fp);	/* closes file */
+				fclose(hashfile_fp);	/* closes file */
 			}
 
 			if (flag_debug == 1)
@@ -181,7 +181,7 @@ void hasher(char filepath[PATH_MAX], char *checksum, char hashfile[PATH_MAX], in
 }
 
 /* output hasher function */
-void output_hasher(char filepath[PATH_MAX], char *checksum, int flag_debug) {
+void output_hasher(char filepath[PATH_MAX], char *checksum) {
 	DIR *dir;	/* directory pointer */
 	struct dirent *ent;	/* dirent obj */
 	char	path_buff[PATH_MAX],	/* file path */
@@ -204,7 +204,7 @@ void output_hasher(char filepath[PATH_MAX], char *checksum, int flag_debug) {
 			file_header(output_path);
 
 			/* hash call */
-			hasher(path_buff, checksum, output_path, 0, flag_debug);
+			hasher(path_buff, checksum, output_path, 0);
 		}
 	}
 	closedir(dir); /* close directory */

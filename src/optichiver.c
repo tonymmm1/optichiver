@@ -11,6 +11,8 @@
 /* Headers */
 #include "optichiver.h"
 
+int flag_debug;
+
 /* Cli argument usage */
 void usage() {
 	printf(
@@ -54,23 +56,21 @@ void usage() {
 /* handles function calls and cli input */
 int main(int argc, char **argv) {
 	/* Variable Declarations */
-	char	*checksum = "md5",					/* Hash mode */ /* md5 default */
-			*checksum_input,					/* Checksum input */
-			*format = "NONE",					/* Directory format method */	/* NONE default */
-			*format_input,						/* Format input */
-			input_hash_file[PATH_MAX] = {0},	/* Input hash file */
-			input_path[PATH_MAX] = {0},			/* Input path */
-			*label = "disc",					/* Label */	/* disc default */
-			output_path[PATH_MAX] = {0},		/* Output path */
-			*size_input;						/* Size input */
+	char *checksum = "md5",					/* Hash mode */ /* md5 default */
+		*checksum_input,					/* Checksum input */
+		*format = "NONE",					/* Directory format method */	/* NONE default */
+		*format_input,						/* Format input */
+		input_hash_file[PATH_MAX] = {0},	/* Input hash file */
+		input_path[PATH_MAX] = {0},			/* Input path */
+		*label = "disc",					/* Label */	/* disc default */
+		output_path[PATH_MAX] = {0},		/* Output path */
+		*size_input;						/* Size input */
 	size_t	size = 4.7E9;						/* Size */	/* DVD default */
 
 	/* Flag variables */
-	static int	flag_custom = 0,		/* flag custom */
-				flag_debug = 0,			/* flag debug */
-				flag_hash = 0,			/* flag hash */
-				flag_help = 0,			/* flag help */
-				flag_skipcheck = 0;		/* flag skipcheck */
+	static int flag_custom = 0,		/* flag custom */
+			flag_hash = 0,			/* flag hash */
+			flag_skipcheck = 0;		/* flag skipcheck */
 
 	/* Time variables */
 	double time_total;						/* time variable */
@@ -101,7 +101,6 @@ int main(int argc, char **argv) {
 		
 		switch (opt) {
 			case 'h':	/* help */
-				flag_help = 1;
 				usage();
 				break;
 
@@ -242,48 +241,40 @@ int main(int argc, char **argv) {
 				exit(1);
 		}
 	}
+	if	(output_path[0] != '\0')	/* create output path */
+		path_creator(output_path);
 
-	if (!flag_help && argc > 1) {
-		if	(output_path[0] != '\0')	/* create output path */
-			path_creator(output_path, flag_debug);
+	/* debug */
+	if (flag_debug == 1)
+		printf("\ndebug> optichiver freespace_checker() call\n");
 
-		/* debug */
-		if (flag_debug == 1)
-			printf("\ndebug> optichiver freespace_checker() call\n");
-
-		if (flag_skipcheck == 0)	/* freespace checker */
-			if (freespace_checker(input_path, output_path, flag_debug) != 0) {
-				printf("\nERROR: not enough freespace in output path: %s\n", output_path);
-				exit(1);
-			}
-
-		/* debug */
-		if (flag_debug == 1)
-			printf("\ndebug> optichiver hasher() call\n");
-
-		if (flag_hash == 1 && input_path[0] != '\0' && input_hash_file[0] != '\0') {	/* input file hasher */
-			file_header(input_hash_file);
-			hasher(input_path, checksum, input_hash_file, 1, flag_debug);
+	if (flag_skipcheck == 0)	/* freespace checker */
+		if (freespace_checker(input_path, output_path) != 0) {
+			printf("\nERROR: not enough freespace in output path: %s\n", output_path);
+			exit(1);
 		}
 
-		/* debug */
-		if (flag_debug == 1)
-			printf("\ndebug> optichiver file_sorter() call\n");
+	/* debug */
+	if (flag_debug == 1)
+		printf("\ndebug> optichiver hasher() call\n");
 
-		if (input_path[0] != '\0' && output_path[0] != '\0' && format[0] != '\0')	/* file_sorter() */
-			file_sorter(input_path, output_path, size, format, label, flag_debug);
-		
-		if (flag_hash == 1 && output_path[0] != '\0')	/* output file hasher */
-			output_hasher(output_path, checksum, flag_debug);
-
-		clock_gettime(CLOCK_REALTIME, &end);	/* Time counting end */
-		time_total = (end.tv_sec - start.tv_sec) + 
-			(end.tv_nsec - start.tv_nsec) / 1E9;
-		printf("\nOptichiver complete in %.3f seconds\n", time_total);
-	}	
-	else {
-		usage();
+	if (flag_hash == 1 && input_path[0] != '\0' && input_hash_file[0] != '\0') {	/* input file hasher */
+		file_header(input_hash_file);
+		hasher(input_path, checksum, input_hash_file, 1);
 	}
 
+	/* debug */
+	if (flag_debug == 1)
+		printf("\ndebug> optichiver file_sorter() call\n");
+
+	if (input_path[0] != '\0' && output_path[0] != '\0' && format[0] != '\0')	/* file_sorter() */
+		file_sorter(input_path, output_path, size, format, label);
+
+	if (flag_hash == 1 && output_path[0] != '\0')	/* output file hasher */
+		output_hasher(output_path, checksum);
+
+	clock_gettime(CLOCK_REALTIME, &end);	/* Time counting end */
+	time_total = (end.tv_sec - start.tv_sec) + (end.tv_nsec - start.tv_nsec) / 1E9;
+	printf("\nOptichiver complete in %.3f seconds\n", time_total);
 	return 0;
 } 

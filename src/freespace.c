@@ -2,7 +2,9 @@
 #include <limits.h>
 #include <sys/statvfs.h>
 
-int freespace_checker(char input_file_path[PATH_MAX], char output_file_path[PATH_MAX], int flag_debug) {
+extern int flag_debug;
+
+int freespace_checker(char input_file_path[PATH_MAX], char output_file_path[PATH_MAX]) {
 	size_t input_size, output_avail;	
 	struct statvfs input_statvfs, output_statvfs;
 	if (statvfs(input_file_path, &input_statvfs) != 0)

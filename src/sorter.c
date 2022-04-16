@@ -13,7 +13,7 @@
 #include "optichiver.h"
 
 /* gets size of file */
-size_t file_sizer(char filepath[PATH_MAX], int flag_debug) {
+size_t file_sizer(char filepath[PATH_MAX]) {
 	struct stat st;
 	if (flag_debug == 1) {
 		printf("debug> file_sizer()\tfilepath value:  %s\n", filepath);
@@ -28,7 +28,7 @@ size_t file_sizer(char filepath[PATH_MAX], int flag_debug) {
 }
 
 /* extracts exif tag datetime from file */
-char *file_datetime(char filepath[PATH_MAX], int flag_debug) {
+char *file_datetime(char filepath[PATH_MAX]) {
 	static char datetime[1024];					/* stores date and year of program */
 	FILE *fpcommand;						/* command file pointer */
 	char command[ARG_MAX];						/* command string */
@@ -59,7 +59,7 @@ char *file_datetime(char filepath[PATH_MAX], int flag_debug) {
 }
 
 /* sorts files into directories specified by input size */
-void file_sorter(char input_file_path[PATH_MAX], char output_file_path[PATH_MAX], size_t size, char *format, char *label, int flag_debug) {
+void file_sorter(char input_file_path[PATH_MAX], char output_file_path[PATH_MAX], size_t size, char *format, char *label) {
 	/* directory variables */
 	DIR *dir;	/* directory pointer */
 	struct dirent *ent;	/* dirent object */
@@ -96,7 +96,7 @@ void file_sorter(char input_file_path[PATH_MAX], char output_file_path[PATH_MAX]
 
 			/* output path */
 			strcpy(folder_path, output_file_path);	/* copies output file path */
-			path_creator(folder_path, flag_debug);	/* creates output file path */
+			path_creator(folder_path);	/* creates output file path */
 
 			/* input path */
 			strcpy(path_buff, input_file_path);	/* copies input_file_path to path_buff */
@@ -110,12 +110,12 @@ void file_sorter(char input_file_path[PATH_MAX], char output_file_path[PATH_MAX]
 			}
 
 			/* recursive call */
-			file_sorter(path_buff, output_file_path, size, format, label, flag_debug);
+			file_sorter(path_buff, output_file_path, size, format, label);
 	
 			if (ent -> d_type == DT_REG) {
 				/* check for format to extract exif tags */
 				if (!(strcmp(format, "NONE") == 0))
-					if((check = file_datetime(path_buff, flag_debug)) != NULL)
+					if((check = file_datetime(path_buff)) != NULL)
 						file_date = check;
 						
 				/* debug */
@@ -146,7 +146,7 @@ void file_sorter(char input_file_path[PATH_MAX], char output_file_path[PATH_MAX]
 					}
 				}
 				
-				if ((check_size = file_sizer(path_buff, flag_debug)) != 0) {
+				if ((check_size = file_sizer(path_buff)) != 0) {
 					file_size = check_size;		/* stores file size in bytes */
 					if (file_size > size) {	/* checks if file size is greater than input size */
 						printf("\nERROR: file is greater than input size\n\tinput size: %ld\n\tfile size:  %ld\n", size, file_size);
@@ -182,7 +182,7 @@ void file_sorter(char input_file_path[PATH_MAX], char output_file_path[PATH_MAX]
 					strcat(folder_path, "0");
 				sprintf(folder_buffer, "%d", folder);
 				strcat(folder_path, folder_buffer);
-				path_creator(folder_path, flag_debug);
+				path_creator(folder_path);
 
 				/* debug */
 				if (flag_debug == 1)
@@ -199,7 +199,7 @@ void file_sorter(char input_file_path[PATH_MAX], char output_file_path[PATH_MAX]
 						strcpy(folder_path_year, folder_path);	
 						strcat(folder_path_year, "/");
 						strcat(folder_path_year, file_year);
-						path_creator(folder_path_year, flag_debug);
+						path_creator(folder_path_year);
 
 						/* debug */
 						if (flag_debug == 1)
@@ -213,7 +213,7 @@ void file_sorter(char input_file_path[PATH_MAX], char output_file_path[PATH_MAX]
 						strcat(folder_path_month, "/");
 						strcat(folder_path_month, file_month);
 						if ((strcmp(format, "YMD") == 0) || (strcmp(format, "YM") == 0))
-							path_creator(folder_path_month, flag_debug);
+							path_creator(folder_path_month);
 
 						/* debug */
 						if (flag_debug == 1)
@@ -232,7 +232,7 @@ void file_sorter(char input_file_path[PATH_MAX], char output_file_path[PATH_MAX]
 							strcat(folder_path_day, "/");
 							strcat(folder_path_day, file_day);
 							if (strcmp(format, "YMD") == 0)
-								path_creator(folder_path_day, flag_debug);
+								path_creator(folder_path_day);
 
 							/* debug */
 							if (flag_debug == 1)
@@ -247,7 +247,7 @@ void file_sorter(char input_file_path[PATH_MAX], char output_file_path[PATH_MAX]
 							strcpy(folder_path_NONE, folder_path); 
 							strcat(folder_path_NONE, "/");
 							strcat(folder_path_NONE, "NONE");
-							path_creator(folder_path_NONE, flag_debug);
+							path_creator(folder_path_NONE);
 																	 
 							/* debug */
 							if (flag_debug == 1)
@@ -261,7 +261,7 @@ void file_sorter(char input_file_path[PATH_MAX], char output_file_path[PATH_MAX]
 						strcpy(folder_path_NONE, folder_path); 
 						strcat(folder_path_NONE, "/");
 						strcat(folder_path_NONE, "NONE");
-						path_creator(folder_path_NONE, flag_debug);
+						path_creator(folder_path_NONE);
 
 						/* debug */
 						if (flag_debug == 1)

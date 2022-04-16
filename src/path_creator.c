@@ -4,6 +4,8 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
+extern int flag_debug;
+
 /* Checks if file exists and returns 0 */
 int file_checker(char filepath[PATH_MAX]) {
 	FILE *fp;	/* file pointer */
@@ -31,7 +33,7 @@ int path_checker(char filepath[PATH_MAX]) {
 }
 
 /* runs path_checker() then runs mkdir() */
-void path_creator(char filepath[PATH_MAX], int flag_debug) {
+void path_creator(char filepath[PATH_MAX]) {
 	int check;
 	
 	if (path_checker(filepath) == 1) {
