@@ -61,24 +61,24 @@ char *file_datetime(char filepath[PATH_MAX]) {
 /* sorts files into directories specified by input size */
 void file_sorter(char input_file_path[PATH_MAX], char output_file_path[PATH_MAX], size_t size, char *format, char *label) {
 	/* directory variables */
-	DIR *dir;	/* directory pointer */
-	struct dirent *ent;	/* dirent object */
+	DIR *dir;					/* directory pointer */
+	struct dirent *ent;			/* dirent object */
 	char path_buff[PATH_MAX];	/* stores file path */
 
 	/* output folder variables */
-	size_t folder_size = 0;	/* folder size */
-	int folder = 1;		/* folder counter */
-	char folder_path[PATH_MAX],	/* folder path */
-		 folder_path_year[PATH_MAX],	/* folder path year */
-		 folder_path_month[PATH_MAX],	/* folder path month */
-		 folder_path_day[PATH_MAX],		/* folder path day */
-		 folder_path_NONE[PATH_MAX];	/* folder path NONE */
-	char folder_buffer[PATH_MAX];	/* folder count buffer */
+	size_t folder_size = 0;				/* folder size */
+	int folder = 1;						/* folder counter */
+	char folder_path[PATH_MAX],			/* folder path */
+		folder_path_year[PATH_MAX],		/* folder path year */
+		folder_path_month[PATH_MAX],	/* folder path month */
+		folder_path_day[PATH_MAX],		/* folder path day */
+		folder_path_NONE[PATH_MAX],		/* folder path NONE */
+		folder_buffer[PATH_MAX];		/* folder count buffer */
 
 	/* file variables */
-	size_t check_size;	/* check variables */
-	char *check, *check_year, *check_month, *check_day;	/* check variables */
-	size_t file_size = 0;	/* file size */
+	size_t check_size;											/* check variable */
+	char *check, *check_year, *check_month, *check_day;			/* check variables */
+	size_t file_size = 0;										/* file size */
 	char *file_date = "", *file_year, *file_month, *file_day;	/* file metadata */
 
 	dir = opendir(input_file_path);	/* opens input file path */
@@ -96,11 +96,11 @@ void file_sorter(char input_file_path[PATH_MAX], char output_file_path[PATH_MAX]
 
 			/* output path */
 			strcpy(folder_path, output_file_path);	/* copies output file path */
-			path_creator(folder_path);	/* creates output file path */
+			path_creator(folder_path);				/* creates output file path */
 
 			/* input path */
 			strcpy(path_buff, input_file_path);	/* copies input_file_path to path_buff */
-			strcat(path_buff, "/");	/* appends / to path_buff */
+			strcat(path_buff, "/");				/* appends / to path_buff */
 			strcat(path_buff, ent -> d_name);	/* appends file name to path_buff/ */
 
 			/* debug */
@@ -148,7 +148,7 @@ void file_sorter(char input_file_path[PATH_MAX], char output_file_path[PATH_MAX]
 				
 				if ((check_size = file_sizer(path_buff)) != 0) {
 					file_size = check_size;		/* stores file size in bytes */
-					if (file_size > size) {	/* checks if file size is greater than input size */
+					if (file_size > size) {		/* checks if file size is greater than input size */
 						printf("\nERROR: file is greater than input size\n\tinput size: %ld\n\tfile size:  %ld\n", size, file_size);
 						exit(1);
 					}
@@ -159,16 +159,15 @@ void file_sorter(char input_file_path[PATH_MAX], char output_file_path[PATH_MAX]
 				/* debug */
 				if (flag_debug == 1) {
 					printf("debug> file_sorter()\tfile size: %ld bytes\n", file_size);	/* file size */
-					/* folder_path = /output_file_path/folder */
 					printf("folder_path line: %d path: %s\n", __LINE__, folder_path);
 				}
 
 				/* increment folder counter if size is met */
 				if (folder_size + file_size > size) {
-					folder += 1;	/* increment folder count */
+					folder += 1;		/* increment folder count */
 					if (flag_debug == 1)
 						printf("debug> file_sorter()\tfolder counter: %d\n", folder);
-					folder_size = 0; /* reset folder size */
+					folder_size = 0;	/* reset folder size */
 				}
 
 				/* creates folder name label_0000 */
@@ -186,7 +185,6 @@ void file_sorter(char input_file_path[PATH_MAX], char output_file_path[PATH_MAX]
 
 				/* debug */
 				if (flag_debug == 1)
-					/* folder_path = /output_file_path/folder */
 					printf("folder_path line: %d path: %s\n", __LINE__, folder_path);
 
 
@@ -203,7 +201,6 @@ void file_sorter(char input_file_path[PATH_MAX], char output_file_path[PATH_MAX]
 
 						/* debug */
 						if (flag_debug == 1)
-							/* folder_path = /output_file_path/folder/year */
 							printf("folder_path line: %d path: %s\n", __LINE__, folder_path_year);
 					}
 					/* /output/label/year/month */
@@ -217,7 +214,6 @@ void file_sorter(char input_file_path[PATH_MAX], char output_file_path[PATH_MAX]
 
 						/* debug */
 						if (flag_debug == 1)
-							/* folder_path = /output_file_path/folder/year/month */
 							printf("folder_path line: %d path: %s\n", __LINE__, folder_path_month);
 						
 						if (strcmp(format, "Y") == 0)
@@ -236,7 +232,6 @@ void file_sorter(char input_file_path[PATH_MAX], char output_file_path[PATH_MAX]
 
 							/* debug */
 							if (flag_debug == 1)
-								/* folder_path = /output_file_path/folder/year/month/day */
 								printf("folder_path line: %d path: %s\n", __LINE__, folder_path_day);
 
 							if (strcmp(format, "YMD") == 0)
@@ -265,7 +260,6 @@ void file_sorter(char input_file_path[PATH_MAX], char output_file_path[PATH_MAX]
 
 						/* debug */
 						if (flag_debug == 1)
-							/* folder_path = /output_file_path/folder/NONE */
 							printf("folder_path line: %d path: %s\n", __LINE__, folder_path_NONE);
 
 						file_copy(path_buff, folder_path_NONE);	/* copies input file to output folder */
@@ -276,7 +270,6 @@ void file_sorter(char input_file_path[PATH_MAX], char output_file_path[PATH_MAX]
 				else if (strcmp(format, "NONE") == 0) {
 					/* debug */
 					if (flag_debug == 1)
-						/* folder_path = /output_file_path/folder */
 						printf("folder_path line: %d path: %s\n", __LINE__, folder_path);
 
 					file_copy(path_buff, folder_path);	/* copies input file to output folder */

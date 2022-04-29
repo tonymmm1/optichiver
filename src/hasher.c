@@ -82,55 +82,46 @@ void hasher(char filepath[PATH_MAX], char *checksum, char hashfile[PATH_MAX], in
 					const EVP_MD *EVP_md5();
 					EVP_DigestInit_ex(mdctx, EVP_md5(), NULL); /* Initializes digest type */
 				}
-
 				/* sha1 */
 				else if (strcmp(checksum, "sha1") == 0) {
 					const EVP_MD *EVP_sha1();
 					EVP_DigestInit_ex(mdctx, EVP_sha1(), NULL); /* Initializes digest type */      
 				}
-
 				/* ripemd160 */
 				else if (strcmp(checksum, "ripemd160") == 0) {
 					const EVP_MD *EVP_ripemd160();
 					EVP_DigestInit_ex(mdctx, EVP_ripemd160(), NULL); /* Initializes digest type */          
 				}
-
 				/* blake2b512 */
 				else if (strcmp(checksum, "blake2b512") == 0) {
 					const EVP_MD *EVP_blake2b512();
 					EVP_DigestInit_ex(mdctx, EVP_blake2b512(), NULL); /* Initializes digest type */        
 				}
-
 				/* blake2s256 */
 				else if (strcmp(checksum, "blake2s256") == 0) {
 					const EVP_MD *EVP_blake2s256();
 					EVP_DigestInit_ex(mdctx, EVP_blake2s256(), NULL); /* Initializes digest type */       
 				}
-
 				/* sha224 */
 				else if (strcmp(checksum, "sha224") == 0) {
 					const EVP_MD *EVP_sha224();
 					EVP_DigestInit_ex(mdctx, EVP_sha224(), NULL); /* Initializes digest type */ 
 				}
-
 				/* sha256 */
 				else if (strcmp(checksum, "sha256") == 0) {
 					const EVP_MD *EVP_sha256();
 					EVP_DigestInit_ex(mdctx, EVP_sha256(), NULL); /* Initializes digest type */ 
 				}
-
 				/* sha384 */
 				else if (strcmp(checksum, "sha384") == 0) {
 					const EVP_MD *EVP_sha384();
 					EVP_DigestInit_ex(mdctx, EVP_sha384(), NULL); /* Initializes digest type */ 
 				}
-
 				/* sha512 */
 				else if (strcmp(checksum, "sha512") == 0) {
 					const EVP_MD *EVP_sha512();
 					EVP_DigestInit_ex(mdctx, EVP_sha512(), NULL); /* Initializes digest type */ 
 				}
-
 				else {
 					printf("\nERROR: checksum input is invalid %s\n", checksum); 		
 					exit(1);                                        	
@@ -182,10 +173,10 @@ void hasher(char filepath[PATH_MAX], char *checksum, char hashfile[PATH_MAX], in
 
 /* output hasher function */
 void output_hasher(char filepath[PATH_MAX], char *checksum) {
-	DIR *dir;	/* directory pointer */
-	struct dirent *ent;	/* dirent obj */
-	char	path_buff[PATH_MAX],	/* file path */
-			output_path[PATH_MAX];	/* output file path */
+	DIR *dir;					/* directory pointer */
+	struct dirent *ent;			/* dirent obj */
+	char path_buff[PATH_MAX];	/* file path */
+	char output_path[PATH_MAX];	/* output file path */
 
 	dir = opendir(filepath);	/* opens file path */
 	if (!dir)

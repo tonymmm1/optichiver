@@ -14,12 +14,12 @@
 
 /* writes file header */
 void file_header(char filepath[PATH_MAX]) {
-	FILE *fp;		/* file pointer */
-	time_t t;		/* time_t obj */
-	char	datetime[100],	/* datetime */
-		hostname[150];	/* hostname */
+	FILE *fp;				/* file pointer */
+	time_t t;				/* time_t obj */
+	char datetime[100];		/* datetime */
+	char hostname[150];		/* hostname */
 
-	fp = fopen(filepath, "w"); /* opens file in write mode */
+	fp = fopen(filepath, "w");	/* opens file in write mode */
 	if(!fp) {
 		printf("\nERROR: Failed to open file: %s\n", filepath);
 		exit(1);
@@ -31,7 +31,7 @@ void file_header(char filepath[PATH_MAX]) {
 
 	/* Store hostname */
 	gethostname(hostname, sizeof(hostname));
-	
+
 	/* write to file */
 	fputs("[Optichiver]\n", fp);
 	fprintf(fp, "  host: %s\n", hostname);
