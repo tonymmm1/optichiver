@@ -5,7 +5,7 @@ SOURCE = $(EXEC).c
 SOURCE_DIR = src
 TESTS_DIR = tests
 
-CFLAGS = -std=gnu89 -Wall -Wextra -fpic -I$(INCLUDE_DIR) 
+CFLAGS = -std=gnu89 -Wall -Wextra -fpic -I$(INCLUDE_DIR)
 
 ifdef DEBUG
 	CFLAGS += -O0 -g
