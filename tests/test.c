@@ -35,7 +35,7 @@ int create_photos() {
 	strncpy(buf, "tests/tmp/input", sizeof(buf));
 	path_creator(buf); /* create path */
 
-	for (i = 0; i < 10; i++){	/* create multiple images */
+	for (i = 0; i < 10; i++) {	/* create multiple images */
 		/* convert to create image */
 		memset(command, 0, sizeof(command));
 		snprintf(command, sizeof(command), "convert -size 32x32 xc:white %sphoto%d.jpg", filepath, i);
@@ -81,7 +81,7 @@ int main() {
 
 	if (file_checker(buf) == 0)
 		printf("optichiver exists:\t[%s]\n", unicode_check_mark);
-	else{
+	else {
 		printf("optichiver exists:\t[%s]\n", cross_mark);
 		failures++;
 		exit(1);
@@ -100,7 +100,7 @@ int main() {
 	/* optichiver_exec() */
 	if (optichiver_exec() == 0)
 		printf("optichiver exec:\t[%s]\n", unicode_check_mark);
-	else{
+	else {
 		printf("optichiver exec:\t[%s]\n", cross_mark);
 		failures++;
 		exit(1);
