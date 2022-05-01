@@ -65,7 +65,7 @@ int main(int argc, char **argv) {
 		*label = "disc",					/* Label */	/* disc default */
 		output_path[PATH_MAX] = {0},		/* Output path */
 		*size_input;						/* Size input */
-	size_t	size = 4.7E9;						/* Size */	/* DVD default */
+	size_t size = 4.7E9;					/* Size */	/* DVD default */
 
 	/* Flag variables */
 	static int flag_custom = 0,		/* flag custom */
@@ -76,17 +76,17 @@ int main(int argc, char **argv) {
 	double time_total;						/* time variable */
 	struct timespec start, end;				/* time structs */
 	clock_gettime(CLOCK_REALTIME, &start);	/* Time counting start */
-	
+
 	/* Cli arguments */
 	int opt;	/* stores argument */
 
 	static struct option long_options[] = {
 		{"help",		no_argument,		0,	'h'},
 		{"verbose",		no_argument,		0,	'v'},
-		{"input",		required_argument,  0,	'i'},
-		{"output",		required_argument,  0,	'o'},
+		{"input",		required_argument,	0,	'i'},
+		{"output",		required_argument,	0,	'o'},
 		{"skipcheck",	no_argument,		0,	'a'},
-		{"size",		required_argument,  0,	'b'},
+		{"size",		required_argument,	0,	'b'},
 		{"custom",		no_argument,		0,	'k'},
 		{"label",		required_argument,	0,	'd'},
 		{"format",		required_argument,	0,	'f'},
@@ -98,38 +98,33 @@ int main(int argc, char **argv) {
 	while ((opt = getopt_long(argc, argv, "hiv:o::aj::bc:defg:", long_options, NULL)) != -1) {	/* store arguments */
 		if (opt == -1)	/* Terminate after end of options */
 			break;
-		
+
 		switch (opt) {
 			case 'h':	/* help */
 				usage();
 				break;
-
 			case 'v':	/* verbose */
 				flag_debug = 1;
 				printf("debug> debug mode enabled\n");
 				break;
-
 			case 'i':	/* input */
 				strcpy(input_path, optarg);
 				/* debug */
 				if (flag_debug == 1)
 					printf("debug> input path: %s\n", input_path);
 				break;
-
 			case 'o':	/* output */
 				strcpy(output_path, optarg);
 				/* debug */
 				if (flag_debug == 1)
 					printf("debug> output path: %s\n", output_path);
 				break;
-
 			case 'a':	/* skipcheck */
 				flag_skipcheck = 1;
 				/* debug */
 				if (flag_debug == 1)
 					printf("debug> skipcheck: %i\n", flag_skipcheck);
 				break;
-
 			case 'b':	/* size */
 				size_input = optarg;
 				if (strcmp(size_input, "DVD") == 0)			/* DVD */
@@ -160,21 +155,18 @@ int main(int argc, char **argv) {
 				if (flag_debug == 1)
 					printf("debug> size: %li\n", size);
 				break;
-
 			case 'k':	/* custom */
 				flag_custom = 1;
 				/* debug */
 				if (flag_debug == 1)
 					printf("debug> custom: %i\n", flag_skipcheck);
 				break;
-
 			case 'd':	/* label */
 				label = optarg;
 				/* debug */
 				if (flag_debug == 1)
 					printf("debug> label: %s\n", label);
 				break;
-
 			case 'f':	/* format */
 				format_input = optarg;
 				if (strcmp(format_input, "YMD") == 0)		/* YMD */
@@ -188,15 +180,13 @@ int main(int argc, char **argv) {
 				/* debug */
 				if (flag_debug == 1)
 					printf("debug> format: %s\n", format);
-				break;	
-
+				break;
 			case 'j':	/* hash */
 				flag_hash = 1;
 				/* debug */
 				if (flag_debug == 1)
 					printf("debug> hash: %i\n", flag_hash);
 				break;
-
 			case 'e':	/* checksum */
 				checksum_input = optarg;
 				if (flag_hash == 1) {
@@ -228,15 +218,13 @@ int main(int argc, char **argv) {
 						printf("debug> checksum: %s\n", checksum);
 				}
 				break;
-
 			case 'g':	/* hashfile */
 				strcpy(input_hash_file, optarg);
 				/* debug */
 				if (flag_debug == 1)
 					printf("debug> hashfile: %s\n", input_hash_file);
 				break;
-
-			case '?': 
+			case '?':
 				printf("Try 'optichiver --help' for more information.\n");
 				exit(1);
 		}
@@ -276,5 +264,6 @@ int main(int argc, char **argv) {
 	clock_gettime(CLOCK_REALTIME, &end);	/* Time counting end */
 	time_total = (end.tv_sec - start.tv_sec) + (end.tv_nsec - start.tv_nsec) / 1E9;
 	printf("\nOptichiver complete in %.3f seconds\n", time_total);
+
 	return 0;
-} 
+}
