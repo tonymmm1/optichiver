@@ -229,7 +229,7 @@ int main(int argc, char **argv) {
 				exit(1);
 		}
 	}
-	if	(output_path[0] != '\0')	/* create output path */
+	if (output_path[0] != '\0')	/* create output path */
 		path_creator(output_path);
 
 	/* debug */
