@@ -240,8 +240,7 @@ void file_sorter(char input_file_path[PATH_MAX], char output_file_path[PATH_MAX]
 						else {
 							/* creates folder_path_NONE */
 							strcpy(folder_path_NONE, folder_path); 
-							strcat(folder_path_NONE, "/");
-							strcat(folder_path_NONE, "NONE");
+							strcat(folder_path_NONE, "/NONE");
 							path_creator(folder_path_NONE);
 																	 
 							/* debug */
@@ -254,8 +253,7 @@ void file_sorter(char input_file_path[PATH_MAX], char output_file_path[PATH_MAX]
 					else {
 						/* creates folder_path_NONE */
 						strcpy(folder_path_NONE, folder_path); 
-						strcat(folder_path_NONE, "/");
-						strcat(folder_path_NONE, "NONE");
+						strcat(folder_path_NONE, "/NONE");
 						path_creator(folder_path_NONE);
 
 						/* debug */
