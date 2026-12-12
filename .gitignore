@@ -1,4 +1,9 @@
 *.bak
 hashes.toml
 optichiver.sh
-*test*
+/optichiver
+/src/*.o
+/src/*.d
+/tests/test
+/tests/tmp/
+__pycache__/
