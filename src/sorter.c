@@ -1,286 +1,198 @@
-/* Sorter */
-
-/* Libraries */
-#include <dirent.h>
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-#include <sys/stat.h>
-#include <sys/types.h>
-#include <unistd.h>
-
-/* Headers */
 #include "optichiver.h"
 
-/* gets size of file */
-size_t file_sizer(char filepath[PATH_MAX]) {
-	struct stat st;
-	if (flag_debug == 1) {
-		printf("debug> file_sizer()\tfilepath value:  %s\n", filepath);
-		printf("debug> file_sizer()\tfilepath length: %ld\n", strlen(filepath));
-	}
+#include <dirent.h>
+#include <errno.h>
+#include <inttypes.h>
+#include <stdlib.h>
+#include <string.h>
 
-	if (stat(filepath, &st) != 0) {
-		printf("\nERROR: failed to get size of %s\n", filepath);
-		exit(1);
-	}
-	return st.st_size; /* returns size of file in bytes */
+static void clear_file(void *data)
+{
+	SourceFile *file = data;
+	g_free(file->relative);
 }
 
-/* extracts exif tag datetime from file */
-char *file_datetime(char filepath[PATH_MAX]) {
-	static char datetime[1024];					/* stores date and year of program */
-	FILE *fpcommand;						/* command file pointer */
-	char command[ARG_MAX];						/* command string */
-	char *exifv2 = "exiv2 -g Exif.Image.DateTime -Pv ";		/* exiv2 command string */
-	strcpy(command, exifv2);					/* appends exifv2 command */
-	strcat(command, filepath);					/* appends filename to command */
-
-	fpcommand = popen(command, "r");	/* runs command string with read mode */
-	if(fpcommand == NULL) {
-		if (flag_debug == 1)
-			printf("\nERROR: file_datetime()\tfailed to run exifv2\n");	
-		else
-			printf("\nERROR: failed to run exifv2\n");
-		exit(1);
-	}
-
-	if (fgets(datetime, sizeof(datetime), fpcommand) != NULL) {	/* reads in command output */
-		/* debug */
-		if (flag_debug == 1)
-			printf("debug> file_datetime()\tdatetime: %s\n", datetime);
-
-		return datetime; /* returns datetime */
-	}
-	else
-		return NULL;
-
-	pclose(fpcommand); /* closes command process */
+static int compare_files(const void *left, const void *right)
+{
+	const SourceFile *a = left, *b = right;
+	return strcmp(a->relative, b->relative);
 }
 
-/* sorts files into directories specified by input size */
-void file_sorter(char input_file_path[PATH_MAX], char output_file_path[PATH_MAX], size_t size, char *format, char *label) {
-	/* directory variables */
-	DIR *dir;					/* directory pointer */
-	struct dirent *ent;			/* dirent object */
-	char path_buff[PATH_MAX];	/* stores file path */
-
-	/* output folder variables */
-	size_t folder_size = 0;				/* folder size */
-	int folder = 1;						/* folder counter */
-	char folder_path[PATH_MAX],			/* folder path */
-		folder_path_year[PATH_MAX],		/* folder path year */
-		folder_path_month[PATH_MAX],	/* folder path month */
-		folder_path_day[PATH_MAX],		/* folder path day */
-		folder_path_NONE[PATH_MAX],		/* folder path NONE */
-		folder_buffer[PATH_MAX];		/* folder count buffer */
-
-	/* file variables */
-	size_t check_size;											/* check variable */
-	char *check, *check_year, *check_month, *check_day;			/* check variables */
-	size_t file_size = 0;										/* file size */
-	char *file_date = "", *file_year, *file_month, *file_day;	/* file metadata */
-
-	dir = opendir(input_file_path);	/* opens input file path */
-	if (!dir)
-		return;
-
-    while ((ent = readdir(dir)) != NULL) {
-		if (strcmp(ent->d_name, ".") != 0 && strcmp(ent->d_name, "..") != 0) {
-			/* debug */
-			if (flag_debug == 1) {
-				/* print arbitrary line of separation */
-				printf("\n-------------------------------------------------------------------------------------------------------------------------------------------------\n");
-				printf("%s\n", ent -> d_name);
-			}
-
-			/* output path */
-			strcpy(folder_path, output_file_path);	/* copies output file path */
-			path_creator(folder_path);				/* creates output file path */
-
-			/* input path */
-			strcpy(path_buff, input_file_path);	/* copies input_file_path to path_buff */
-			strcat(path_buff, "/");				/* appends / to path_buff */
-			strcat(path_buff, ent -> d_name);	/* appends file name to path_buff/ */
-
-			/* debug */
-			if (flag_debug == 1) {
-				printf("\ndebug> file_sorter()\tfull path: %s\n", path_buff);
-				printf("debug> file_sorter()\tdirectory_recursion\n");
-			}
-
-			/* recursive call */
-			file_sorter(path_buff, output_file_path, size, format, label);
-	
-			if (ent -> d_type == DT_REG) {
-				/* check for format to extract exif tags */
-				if (!(strcmp(format, "NONE") == 0))
-					if((check = file_datetime(path_buff)) != NULL)
-						file_date = check;
-						
-				/* debug */
-				if (flag_debug == 1) {
-					printf("debug> file_sorter()\tentry: %s\n", ent -> d_name);
-					printf("debug> file_sorter()\tfile date: %s\n", file_date);
-				}
-				
-				if (file_date != NULL) {
-					if ((check_year = strtok(file_date, ":")) != NULL)
-						file_year = check_year;				/* file date */
-					else 
-						file_year = NULL;
-					if ((check_month = strtok(0, ":")) != NULL)
-						file_month = check_month;			/* file month */
-					else 
-						file_month = NULL;
-					if ((check_day = strtok(0, ": ")) != NULL)
-						file_day = check_day;				/* file day */
-					else
-						file_day = NULL;
-
-					/* debug */	
-					if (flag_debug == 1) {
-						printf("debug> file_sorter()\tfile year:  %s\n", file_year);
-						printf("debug> file_sorter()\tfile month: %s\n", file_month);
-						printf("debug> file_sorter()\tfile day:   %s\n", file_day);
-					}
-				}
-				
-				if ((check_size = file_sizer(path_buff)) != 0) {
-					file_size = check_size;		/* stores file size in bytes */
-					if (file_size > size) {		/* checks if file size is greater than input size */
-						printf("\nERROR: file is greater than input size\n\tinput size: %ld\n\tfile size:  %ld\n", size, file_size);
-						exit(1);
-					}
-
-					folder_size += file_size;	/* stores folder size by appending file size */
-				}
-
-				/* debug */
-				if (flag_debug == 1) {
-					printf("debug> file_sorter()\tfile size: %ld bytes\n", file_size);	/* file size */
-					printf("folder_path line: %d path: %s\n", __LINE__, folder_path);
-				}
-
-				/* increment folder counter if size is met */
-				if (folder_size + file_size > size) {
-					folder += 1;		/* increment folder count */
-					if (flag_debug == 1)
-						printf("debug> file_sorter()\tfolder counter: %d\n", folder);
-					folder_size = 0;	/* reset folder size */
-				}
-
-				/* creates folder name label_0000 */
-				strcat(folder_path, "/");
-				strcat(folder_path, label);
-				if (folder < 10)
-					strcat(folder_path, "000");
-				else if (folder > 10 && folder < 100)
-					strcat(folder_path, "00");
-				else if (folder > 100 && folder < 1000)
-					strcat(folder_path, "0");
-				sprintf(folder_buffer, "%d", folder);
-				strcat(folder_path, folder_buffer);
-				path_creator(folder_path);
-
-				/* debug */
-				if (flag_debug == 1)
-					printf("folder_path line: %d path: %s\n", __LINE__, folder_path);
-
-
-				/* YMD - Y */
-				if ((strcmp(format, "YMD") == 0) || (strcmp(format, "YM") == 0) || (strcmp(format, "Y") == 0)) {
-					/* creates directory string */
-					/* /output/label/year */
-					if (file_year != NULL) {
-						/* creates folder_path_year */
-						strcpy(folder_path_year, folder_path);	
-						strcat(folder_path_year, "/");
-						strcat(folder_path_year, file_year);
-						path_creator(folder_path_year);
-
-						/* debug */
-						if (flag_debug == 1)
-							printf("folder_path line: %d path: %s\n", __LINE__, folder_path_year);
-					}
-					/* /output/label/year/month */
-					if (file_month != NULL) {
-						/* creates folder_path_month */
-						strcpy(folder_path_month, folder_path_year);	
-						strcat(folder_path_month, "/");
-						strcat(folder_path_month, file_month);
-						if ((strcmp(format, "YMD") == 0) || (strcmp(format, "YM") == 0))
-							path_creator(folder_path_month);
-
-						/* debug */
-						if (flag_debug == 1)
-							printf("folder_path line: %d path: %s\n", __LINE__, folder_path_month);
-						
-						if (strcmp(format, "Y") == 0)
-							file_copy(path_buff, folder_path_year);		/* copies input file to output folder */
-						else if (strcmp(format, "YM") == 0)
-							file_copy(path_buff, folder_path_month);	/* copies input file to output folder */
-
-						/* /output/label/year/month/day */
-						if (file_day != NULL) {
-							/* creates folder_path_month */
-							strcpy(folder_path_day, folder_path_month); 
-							strcat(folder_path_day, "/");
-							strcat(folder_path_day, file_day);
-							if (strcmp(format, "YMD") == 0)
-								path_creator(folder_path_day);
-
-							/* debug */
-							if (flag_debug == 1)
-								printf("folder_path line: %d path: %s\n", __LINE__, folder_path_day);
-
-							if (strcmp(format, "YMD") == 0)
-								file_copy(path_buff, folder_path_day);	/* copies input file to output folder */
-						}
-						else {
-							/* creates folder_path_NONE */
-							strcpy(folder_path_NONE, folder_path); 
-							strcat(folder_path_NONE, "/NONE");
-							path_creator(folder_path_NONE);
-																	 
-							/* debug */
-							if (flag_debug == 1)
-								printf("folder_path line: %d path: %s\n", __LINE__, folder_path_NONE);
-																 
-							file_copy(path_buff, folder_path_NONE);	/* copies input file to output folder */
-						}
-					}
-					else {
-						/* creates folder_path_NONE */
-						strcpy(folder_path_NONE, folder_path); 
-						strcat(folder_path_NONE, "/NONE");
-						path_creator(folder_path_NONE);
-
-						/* debug */
-						if (flag_debug == 1)
-							printf("folder_path line: %d path: %s\n", __LINE__, folder_path_NONE);
-
-						file_copy(path_buff, folder_path_NONE);	/* copies input file to output folder */
-					}
-				}
-
-				/* NONE */
-				else if (strcmp(format, "NONE") == 0) {
-					/* debug */
-					if (flag_debug == 1)
-						printf("folder_path line: %d path: %s\n", __LINE__, folder_path);
-
-					file_copy(path_buff, folder_path);	/* copies input file to output folder */
-				}
-
-				if (file_size != 0)
-					folder_size += file_size;	/* stores folder size by appending file size */
-			}
+static bool collect_directory(const char *root, const char *relative, GPtrArray *pending,
+                              GArray *files, uint64_t *total, const Options *options)
+{
+	g_autofree char *path = g_build_filename(root, relative, NULL);
+	DIR *dir = opendir(path);
+	if (!dir) {
+		perror(path);
+		return false;
+	}
+	bool ok = false;
+	for (;;) {
+		errno = 0;
+		struct dirent *entry = readdir(dir);
+		if (!entry) {
+			ok = errno == 0;
+			if (!ok)
+				perror(path);
+			break;
 		}
-		/* debug */
-		if (flag_debug == 1)
-			/* print arbitrary line separator */
-			printf("-------------------------------------------------------------------------------------------------------------------------------------------------\n");
+		const char *name = entry->d_name;
+		if (!strcmp(name, ".") || !strcmp(name, ".."))
+			continue;
+
+		g_autofree char *child = g_build_filename(relative, name, NULL);
+		g_autofree char *source = g_build_filename(root, child, NULL);
+		struct stat st;
+		if (lstat(source, &st) != 0) {
+			perror(source);
+			break;
+		}
+		if (S_ISDIR(st.st_mode)) {
+			g_ptr_array_add(pending, g_steal_pointer(&child));
+			continue;
+		}
+		if (!S_ISREG(st.st_mode)) {
+			if (options->verbose)
+				printf("Skipping non-regular file %s\n", source);
+			continue;
+		}
+
+		if (st.st_size < 0) {
+			fprintf(stderr, "Invalid file size: %s\n", source);
+			break;
+		}
+		uint64_t size = (uint64_t)st.st_size;
+		if (options->output && size > options->capacity) {
+			fprintf(stderr, "%s exceeds the %" PRIu64 "-byte disc limit.\n",
+			        source, options->capacity);
+			break;
+		}
+		if (options->output && options->digest && !options->date_levels &&
+		    (!strcmp(child, "hashes.txt") || g_str_has_prefix(child, "hashes.txt/"))) {
+			fprintf(stderr, "%s conflicts with the disc manifest.\n", source);
+			break;
+		}
+		if (size > UINT64_MAX - *total) {
+			fprintf(stderr, "Total input size exceeds 64 bits.\n");
+			break;
+		}
+		*total += size;
+		SourceFile file = {g_steal_pointer(&child), size, st.st_dev, st.st_ino, st.st_mtim};
+		g_array_append_val(files, file);
 	}
-	closedir(dir);  /* closes directory buffer */
+	if (closedir(dir) != 0) {
+		perror(path);
+		return false;
+	}
+	return ok;
+}
+
+static bool collect_files(const char *root, GArray *files, uint64_t *total,
+                          const Options *options)
+{
+	/* Keep only one directory descriptor open, even on deep trees. */
+	g_autoptr(GPtrArray) pending = g_ptr_array_new_with_free_func(g_free);
+	g_ptr_array_add(pending, g_strdup(""));
+	while (pending->len) {
+		g_autofree char *dir = g_ptr_array_steal_index_fast(pending, pending->len - 1);
+		if (!collect_directory(root, dir, pending, files, total, options))
+			return false;
+	}
+	g_array_sort(files, compare_files);
+	return true;
+}
+
+static bool write_files(const Options *options, const char *input, const char *output,
+                        const GArray *files, Manifest *all)
+{
+	Manifest manifest = {0};
+	g_autofree char *disc = NULL;
+	unsigned number = 0;
+	uint64_t used = 0;
+
+	for (guint i = 0; i < files->len; i++) {
+		const SourceFile *file = &g_array_index(files, SourceFile, i);
+		g_autofree char *source = g_build_filename(input, file->relative, NULL);
+		g_autofree char *relative = NULL;
+		g_autofree char *destination = NULL;
+
+		if (output) {
+			/* One counter across the entire tree. Exact fits stay on this disc. */
+			if (!disc || file->size > options->capacity - used) {
+				if (!manifest_close(&manifest, true))
+					return false;
+				g_free(disc);
+				disc = g_strdup_printf("%s/%s%04u", output, options->label, ++number);
+				used = 0;
+				if (mkdir(disc, 0750) != 0) {
+					perror(disc);
+					return false;
+				}
+				if (options->digest) {
+					g_autofree char *path = g_build_filename(disc, "hashes.txt", NULL);
+					if (!manifest_open(&manifest, path, options->checksum))
+						goto fail;
+				}
+			}
+			relative = dated_path(source, file->relative, options->date_levels);
+			destination = g_build_filename(disc, relative, NULL);
+			if (strchr(relative, '/')) {
+				g_autofree char *parent = g_path_get_dirname(destination);
+				if (g_mkdir_with_parents(parent, 0750) != 0) {
+					perror(parent);
+					goto fail;
+				}
+			}
+			used += file->size;
+		}
+
+		if (options->verbose)
+			printf("%s -> %s\n", source, destination ? destination : all->path);
+		char hex[EVP_MAX_MD_SIZE * 2 + 1];
+		if (!copy_file(file, source, destination, options->digest, hex) ||
+		    !manifest_add(&manifest, hex, relative) || !manifest_add(all, hex, source))
+			goto fail;
+	}
+	return manifest_close(&manifest, true);
+
+fail:
+	return manifest_close(&manifest, false);
+}
+
+bool archive(const Options *options)
+{
+	g_autofree char *input = realpath(options->input, NULL);
+	if (!input) {
+		perror(options->input);
+		return false;
+	}
+	g_autofree char *output = NULL;
+	g_autofree char *hashfile = NULL;
+	if (options->output) {
+		output = destination_path(options->output, input);
+		if (!output)
+			return false;
+	}
+	if (options->hashfile) {
+		hashfile = destination_path(options->hashfile, input);
+		if (!hashfile)
+			return false;
+	}
+
+	uint64_t total = 0;
+	g_autoptr(GArray) files = g_array_new(false, false, sizeof(SourceFile));
+	g_array_set_clear_func(files, clear_file);
+	if (!collect_files(input, files, &total, options))
+		return false;
+	if (options->verbose)
+		printf("%u files, %" PRIu64 " bytes\n", files->len, total);
+	if (output && !prepare_output(output, total, options->skip_check))
+		return false;
+
+	Manifest all = {0};
+	bool ok = !hashfile || manifest_open(&all, hashfile, options->checksum);
+	if (ok)
+		ok = write_files(options, input, output, files, &all);
+	return manifest_close(&all, ok);
 }

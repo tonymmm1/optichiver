@@ -1,35 +1,48 @@
 #ifndef OPTICHIVER_H
 #define OPTICHIVER_H
-#define ARG_MAX 2097152
 
-#include "file_header.c"
-#include "path_creator.c"
-#include "file_copy.c"
-#include "freespace.c"
-#include "hasher.c"
-#include "sorter.c"
+#include <glib.h>
+#include <openssl/evp.h>
+#include <stdbool.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <sys/stat.h>
 
-extern int flag_debug;
+typedef struct {
+	const char *input;
+	const char *output;
+	const char *hashfile;
+	const char *label;
+	const char *checksum;
+	const EVP_MD *digest;
+	uint64_t capacity;
+	unsigned date_levels;
+	bool skip_check;
+	bool verbose;
+} Options;
 
-/* file_header.c */
-void file_header(char filepath[PATH_MAX]);
+typedef struct {
+	char *relative;
+	uint64_t size;
+	dev_t device;
+	ino_t inode;
+	struct timespec modified;
+} SourceFile;
 
-/* path_creator.c */
-int file_checker(char filepath[PATH_MAX]);
-int path_checker(char filepath[PATH_MAX]);
-void path_creator(char filepath[PATH_MAX]);
+typedef struct {
+	FILE *stream;
+	char *path;
+} Manifest;
 
-/* file_copy.c */
-void file_copy(char input_file_path[PATH_MAX], char output_file_path[PATH_MAX]);
+bool archive(const Options *options);
+char *destination_path(const char *path, const char *input);
+bool prepare_output(const char *path, uint64_t total, bool skip_check);
+char *dated_path(const char *source, const char *relative, unsigned levels);
 
-/* freespace.c */
-int freespace_checker(char input_file_path[PATH_MAX], char output_file_path[PATH_MAX]);
-
-/* hasher.c */
-void hasher (char filepath[PATH_MAX], char *checksum, char hashfile[PATH_MAX], int path_abs);
-void output_hasher (char filepath[PATH_MAX], char *checksum);
-
-/* sorter.c */
-void file_sorter(char input_file_path[PATH_MAX], char output_file_path[PATH_MAX], size_t size, char *format, char *label);
+bool copy_file(const SourceFile *file, const char *source, const char *destination,
+               const EVP_MD *digest, char *hex);
+bool manifest_open(Manifest *manifest, const char *path, const char *checksum);
+bool manifest_add(Manifest *manifest, const char *hex, const char *name);
+bool manifest_close(Manifest *manifest, bool complete);
 
 #endif

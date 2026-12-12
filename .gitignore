@@ -1,4 +1,9 @@
 *.bak
 hashes.toml
 optichiver.sh
-*test*
+/optichiver
+/optichiver-sanitize
+/src/*.o
+/tests/test
+/tests/tmp/
+__pycache__/
