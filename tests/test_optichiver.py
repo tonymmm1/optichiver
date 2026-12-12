@@ -3,7 +3,9 @@
 import hashlib
 import os
 from pathlib import Path
+import resource
 import shutil
+import signal
 import subprocess
 import tempfile
 import unittest
@@ -23,9 +25,16 @@ class ArchiveTests(unittest.TestCase):
         self.output = self.root / "output"
         self.disc = self.output / "disc0001"
 
-    def invoke(self, *args, success=True):
+    def invoke(self, *args, success=True, file_limit=None):
+        def limit_writes():
+            signal.signal(signal.SIGXFSZ, signal.SIG_IGN)
+            resource.setrlimit(resource.RLIMIT_FSIZE, (file_limit, file_limit))
+
         result = subprocess.run([BINARY, *args], cwd=self.root, capture_output=True,
-                                text=True, timeout=10)
+                                text=True, timeout=10,
+                                preexec_fn=limit_writes if file_limit else None)
+        self.assertNotIn("Sanitizer", result.stderr)
+        self.assertNotIn("runtime error:", result.stderr)
         if success:
             self.assertEqual(result.returncode, 0, result.stderr)
         else:
@@ -133,6 +142,39 @@ class ArchiveTests(unittest.TestCase):
         previous.write_bytes(b"keep me")
         self.archive("--hash", "--hashfile", previous, "--format", "Y", success=False)
         self.assertEqual(previous.read_bytes(), b"keep me")
+
+    def test_short_write_removes_partial_file_and_manifests(self):
+        path = self.put("too_big", b"x" * 5000)
+        manifest = self.root / "all.txt"
+        self.archive("--hash", "--hashfile", manifest, success=False, file_limit=4096)
+        self.assertTrue(self.disc.is_dir())
+        self.assertEqual(self.payload(), {})
+        self.assertFalse(manifest.exists())
+        self.assertEqual(path.stat().st_size, 5000)
+        self.output = self.root / "plain"
+        self.archive(success=False, file_limit=4096)
+        self.assertEqual(self.payload(), {})
+
+    def test_manifest_flush_error_is_reported(self):
+        for i in range(8):
+            self.put(str(i), b"x")
+        self.archive("--hash", success=False, file_limit=512)
+        self.assertEqual(len(self.payload()), 8)
+        self.assertFalse((self.disc / "hashes.txt").exists())
+
+    def test_insufficient_space_before_copy(self):
+        # A sparse input needs no data blocks. Limit writes even on regression.
+        space = os.statvfs(self.root)
+        size = (space.f_blocks + 1) * space.f_frsize
+        try:
+            with self.put("large", b"").open("wb") as stream:
+                stream.truncate(size)
+        except OSError:
+            self.skipTest("Filesystem cannot create this sparse test file")
+        result = self.archive("--custom", "--size", str(size), file_limit=4096,
+                              success=False)
+        self.assertIn("Not enough free space", result.stderr)
+        self.assertFalse(self.disc.exists())
 
     def test_dates_and_missing_metadata(self):
         data = dated_photo()

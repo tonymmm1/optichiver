@@ -1,84 +1,28 @@
 kind: pipeline
 type: docker
-name: AMD64_Debian
-platform: 
-  arch: amd64
+name: linux
+
 steps:
-  - name: build
-    image: debian:latest
-    commands: 
-      - apt-get update -y && apt-get install -y make gcc libssl-dev exiv2 imagemagick jhead 
-      - make test
----
-kind: pipeline
-type: docker
-name: AMD64_CentOS7
-platform: 
-  arch: amd64
-steps:
-  - name: build
-    image: centos:7
-    failure: ignore #openssl dependency issue
-    commands: 
-      - yum update -y && yum install -y make gcc openssl-devel exiv2 ImageMagick jhead 
-      - make test
----
-kind: pipeline
-type: docker
-name: AMD64_Alma8
-platform:
-  arch: amd64
-steps:
-  - name: build
-    image: almalinux:8
+  - name: debian
+    image: debian:bookworm-slim
     commands:
-      - yum update -y && yum install -y epel-release && yum update -y && yum install -y make gcc openssl-devel exiv2 ImageMagick jhead
-      - make test
----
-kind: pipeline
-type: docker
-name: AMD64_Rocky8
-platform:
-  arch: amd64
-steps:
-  - name: build
-    image: rockylinux:8
+      - apt-get update
+      - apt-get install -y --no-install-recommends make gcc libc6-dev pkg-config libssl-dev libgexiv2-dev python3
+      - make clean
+      - make CFLAGS="-O2 -g -Werror" test
+      - make sanitize
+
+  - name: ubuntu
+    image: ubuntu:24.04
     commands:
-      - yum update -y && yum install -y epel-release && yum update -y && yum install -y make gcc openssl-devel exiv2 ImageMagick jhead
-      - make test
----
-kind: pipeline
-type: docker
-name: AMD64_Fedora
-platform:
-  arch: amd64
-steps:
-  - name: build
-    image: fedora:latest
+      - apt-get update
+      - DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends make clang libc6-dev pkg-config libssl-dev libgexiv2-dev python3
+      - make clean
+      - make CC=clang CFLAGS="-O2 -g -Werror" test
+
+  - name: fedora
+    image: fedora:43
     commands:
-      - dnf update -y && dnf install -y make gcc openssl-devel exiv2 ImageMagick jhead 
-      - make test
----
-kind: pipeline
-type: docker
-name: AMD64_Ubuntu18.04
-platform:
-  arch: amd64
-steps:
-  - name: build
-    image: ubuntu:18.04
-    commands:
-      - apt-get update -y && apt-get install -y make gcc libssl-dev exiv2 imagemagick jhead 
-      - make test
----
-kind: pipeline
-type: docker
-name: AMD64_Ubuntu20.04
-platform:
-  arch: amd64
-steps:
-  - name: build
-    image: ubuntu:20.04
-    commands:
-      - apt-get update -y && apt-get install -y make gcc libssl-dev exiv2 imagemagick jhead 
-      - make test
+      - dnf install -y make gcc pkgconf-pkg-config openssl-devel libgexiv2-devel python3
+      - make clean
+      - make CFLAGS="-O2 -g -Werror" test
